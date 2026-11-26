@@ -264,8 +264,8 @@ function Billetterie() {
         "Parking réservé",
         "Accès backstage (selon disponibilités)",
       ],
-      color: "from-amber-500/20 to-orange-500/5",
-      border: "border-amber-500/30",
+      color: "from-sky-400/20 to-cyan-500/5",
+      border: "border-sky-400/40",
     },
   ];
 
@@ -357,84 +357,9 @@ function Billetterie() {
         </div>
       </section>
 
-      {/* ──────────────── COUNTDOWN & NOTIFICATION ──────────────── */}
-      <section id="notify-form" className="container-page -mt-16 relative z-20 mb-24">
-        <div className="max-w-4xl mx-auto bg-card border border-border rounded-3xl p-8 md:p-12 shadow-2xl backdrop-blur-xl">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            {/* Countdown */}
-            <div className="text-center md:text-left border-b md:border-b-0 md:border-r border-border pb-8 md:pb-0 md:pr-12">
-              <h2 className="font-display text-2xl font-bold uppercase tracking-tight text-foreground mb-6">
-                Ouverture dans
-              </h2>
-              <div className="flex justify-center md:justify-start gap-4">
-                {[
-                  { label: "Jours", value: timeLeft.days },
-                  { label: "Heures", value: timeLeft.hours },
-                  { label: "Min", value: timeLeft.minutes },
-                  { label: "Sec", value: timeLeft.seconds },
-                ].map((item) => (
-                  <div key={item.label} className="text-center">
-                    <div className="w-16 h-16 md:w-20 md:h-20 bg-muted rounded-2xl flex items-center justify-center mb-2 shadow-inner border border-border/50">
-                      <span className="font-display text-3xl md:text-4xl font-black text-primary">
-                        {item.value.toString().padStart(2, "0")}
-                      </span>
-                    </div>
-                    <span className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground">
-                      {item.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Notify Form */}
-            <div>
-              <h2 className="font-display text-2xl font-bold uppercase tracking-tight text-foreground mb-4">
-                {t("tickets.faqTitle")}
-              </h2>
-              <p className="text-sm text-muted-foreground font-serif mb-6">
-                Inscrivez-vous pour recevoir les dernières actualités et des invitations exclusives
-                par email.
-              </p>
-              <form onSubmit={handleNotify} className="flex flex-col sm:flex-row gap-3">
-                <div className="relative flex-1">
-                  <Bell className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input
-                    id="email-input"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={t("footer.placeholder")}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all text-sm"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={status === "loading"}
-                  className="bg-primary text-white font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 whitespace-nowrap"
-                >
-                  {status === "loading" ? "..." : t("footer.subscribe")}
-                </button>
-              </form>
-              {msg && (
-                <p
-                  className={`mt-3 text-xs font-bold uppercase tracking-wider flex items-center gap-1 ${
-                    status === "success" ? "text-emerald-500" : "text-red-500"
-                  }`}
-                >
-                  {status === "success" && <CheckCircle2 className="w-4 h-4" />}
-                  {msg}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ──────────────── EN ROUTE VERS LES BLUES DU FLEUVE (SORANO) ──────────────── */}
-      <section className="container-page pb-16">
-        <div className="max-w-6xl mx-auto rounded-3xl border border-sky-400/35 bg-linear-to-br from-[#04111f] via-[#071c33] to-[#04111f] text-white p-6 sm:p-10 md:p-12 shadow-2xl relative overflow-hidden">
+      {/* ──────────────── EN ROUTE VERS LES BLUES DU FLEUVE (SORANO · EN VENTE MAINTENANT) ──────────────── */}
+      <section className="container-page -mt-14 relative z-20 pb-20">
+        <div className="max-w-6xl mx-auto rounded-3xl border border-sky-400/40 bg-linear-to-br from-[#04111f] via-[#071c33] to-[#04111f] text-white p-6 sm:p-10 md:p-12 shadow-2xl relative overflow-hidden">
           <div className="absolute -top-24 -right-24 w-80 h-80 bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="grid lg:grid-cols-12 gap-8 items-center relative z-10">
@@ -459,9 +384,15 @@ function Billetterie() {
 
             {/* Info & Sorano Tickets */}
             <div className="lg:col-span-8 space-y-6">
-              <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[11px] font-extrabold uppercase tracking-widest">
-                <Crown size={14} className="text-sky-400" />
-                <span>Les Blues du Fleuve &amp; MARVA Group · Théâtre National Daniel Sorano</span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-widest">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  Billetterie Ouverte
+                </span>
+                <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[11px] font-extrabold uppercase tracking-widest">
+                  <Crown size={14} className="text-sky-400" />
+                  <span>Les Blues du Fleuve &amp; MARVA Group · Sorano</span>
+                </div>
               </div>
 
               <div>
@@ -536,6 +467,84 @@ function Billetterie() {
         </div>
       </section>
 
+      {/* ──────────────── COUNTDOWN & NOTIFICATION PASS PODOR / NDIOUM ──────────────── */}
+      <section id="notify-form" className="container-page mb-16">
+        <div className="max-w-5xl mx-auto bg-card border border-border rounded-3xl p-8 md:p-12 shadow-xl">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            {/* Countdown */}
+            <div className="text-center md:text-left border-b md:border-b-0 md:border-r border-border pb-8 md:pb-0 md:pr-12">
+              <span className="text-[11px] uppercase tracking-widest text-primary font-bold block mb-2">
+                Podor &amp; Ndioum · 04–06 Décembre 2026
+              </span>
+              <h2 className="font-display text-2xl font-bold uppercase tracking-tight text-foreground mb-6">
+                Festival dans
+              </h2>
+              <div className="flex justify-center md:justify-start gap-4">
+                {[
+                  { label: "Jours", value: timeLeft.days },
+                  { label: "Heures", value: timeLeft.hours },
+                  { label: "Min", value: timeLeft.minutes },
+                  { label: "Sec", value: timeLeft.seconds },
+                ].map((item) => (
+                  <div key={item.label} className="text-center">
+                    <div className="w-16 h-16 md:w-20 md:h-20 bg-muted rounded-2xl flex items-center justify-center mb-2 shadow-inner border border-border/50">
+                      <span className="font-display text-3xl md:text-4xl font-black text-primary">
+                        {item.value.toString().padStart(2, "0")}
+                      </span>
+                    </div>
+                    <span className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground">
+                      {item.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Notify Form */}
+            <div>
+              <h2 className="font-display text-2xl font-bold uppercase tracking-tight text-foreground mb-3">
+                Alerte Pass Podor &amp; Ndioum
+              </h2>
+              <p className="text-sm text-muted-foreground font-serif mb-6">
+                Inscrivez-vous pour être alerté en priorité dès l&apos;ouverture des Pass 3 Jours
+                pour Podor et Ndioum.
+              </p>
+              <form onSubmit={handleNotify} className="flex flex-col sm:flex-row gap-3">
+                <div className="relative flex-1">
+                  <Bell className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <input
+                    id="email-input"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={t("footer.placeholder")}
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all text-sm"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={status === "loading"}
+                  className="bg-primary text-white font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 whitespace-nowrap cursor-pointer"
+                >
+                  {status === "loading" ? "..." : t("footer.subscribe")}
+                </button>
+              </form>
+              {msg && (
+                <p
+                  className={`mt-3 text-xs font-bold uppercase tracking-wider flex items-center gap-1 ${
+                    status === "success" ? "text-emerald-500" : "text-red-500"
+                  }`}
+                >
+                  {status === "success" && <CheckCircle2 className="w-4 h-4" />}
+                  {msg}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ──────────────── PRICING CARDS ──────────────── */}
       <section className="container-page py-16">
         <div className="text-center mb-16">
@@ -558,10 +567,10 @@ function Billetterie() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ delay: i * 0.1, duration: 0.6 }}
-              className={`relative glass-dark rounded-3xl p-8 border-2 ${pass.border} shadow-2xl hover:shadow-[0_20px_50px_rgba(202,138,4,0.15)] transition-all duration-500 flex flex-col group hover:-translate-y-2`}
+              className={`relative glass-dark rounded-3xl p-8 border-2 ${pass.border} shadow-2xl hover:shadow-[0_20px_50px_rgba(14,165,233,0.18)] transition-all duration-500 flex flex-col group hover:-translate-y-2`}
             >
               {pass.popular && (
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-gold text-black text-[10px] font-black uppercase tracking-widest px-6 py-2 rounded-full shadow-lg shadow-amber-500/20">
+                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-sky-500 text-white text-[10px] font-black uppercase tracking-widest px-6 py-2 rounded-full shadow-lg shadow-sky-500/25">
                   {t("tickets.popular")}
                 </div>
               )}
@@ -891,10 +900,10 @@ function Billetterie() {
                           xmlns="http://www.w3.org/2000/svg"
                         >
                           <defs>
-                            <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                              <stop offset="0%" stopColor="#fde047" />
-                              <stop offset="50%" stopColor="#d97706" />
-                              <stop offset="100%" stopColor="#78350f" />
+                            <linearGradient id="riverGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stopColor="#7dd3fc" />
+                              <stop offset="50%" stopColor="#0ea5e9" />
+                              <stop offset="100%" stopColor="#0369a1" />
                             </linearGradient>
                             <linearGradient id="bgGradient" x1="0%" y1="0%" x2="0%" y2="100%">
                               <stop offset="0%" stopColor="#0f172a" />
@@ -908,7 +917,7 @@ function Billetterie() {
                               height="20"
                               patternUnits="userSpaceOnUse"
                             >
-                              <circle cx="2" cy="2" r="1.5" fill="#ca8a04" opacity="0.15" />
+                              <circle cx="2" cy="2" r="1.5" fill="#0284c7" opacity="0.18" />
                             </pattern>
                             <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
                               <feGaussianBlur stdDeviation="4" result="blur" />
@@ -920,14 +929,14 @@ function Billetterie() {
                           <rect width="400" height="650" fill="url(#bgGradient)" rx="24" />
                           <rect width="400" height="650" fill="url(#dotPattern)" rx="24" />
 
-                          {/* Outer Border (Golden) */}
+                          {/* Outer Border (Bleu Fleuve) */}
                           <rect
                             x="12"
                             y="12"
                             width="376"
                             height="626"
                             fill="none"
-                            stroke="url(#goldGradient)"
+                            stroke="url(#riverGradient)"
                             strokeWidth="2"
                             strokeDasharray="10 6"
                             rx="16"
@@ -939,7 +948,7 @@ function Billetterie() {
                             width="364"
                             height="614"
                             fill="none"
-                            stroke="url(#goldGradient)"
+                            stroke="url(#riverGradient)"
                             strokeWidth="0.5"
                             rx="12"
                             opacity="0.3"
@@ -965,7 +974,7 @@ function Billetterie() {
                           <text
                             x="200"
                             y="75"
-                            fill="url(#goldGradient)"
+                            fill="url(#riverGradient)"
                             fontSize="18"
                             fontWeight="900"
                             letterSpacing="3"
@@ -980,10 +989,10 @@ function Billetterie() {
                             cy="110"
                             r="15"
                             fill="#0f172a"
-                            stroke="url(#goldGradient)"
+                            stroke="url(#riverGradient)"
                             strokeWidth="1"
                           />
-                          <text x="200" y="114" fill="#fbbf24" fontSize="12" textAnchor="middle">
+                          <text x="200" y="114" fill="#38bdf8" fontSize="12" textAnchor="middle">
                             ★
                           </text>
 
@@ -993,13 +1002,13 @@ function Billetterie() {
                             y="140"
                             width="300"
                             height="40"
-                            fill="rgba(202, 138, 4, 0.05)"
+                            fill="rgba(14, 165, 233, 0.08)"
                             rx="8"
                           />
                           <text
                             x="200"
                             y="157"
-                            fill="#fbbf24"
+                            fill="#38bdf8"
                             fontSize="10"
                             fontWeight="bold"
                             letterSpacing="2"
@@ -1025,9 +1034,9 @@ function Billetterie() {
                             y="210"
                             width="280"
                             height="60"
-                            fill="url(#goldGradient)"
+                            fill="url(#riverGradient)"
                             rx="12"
-                            opacity="0.1"
+                            opacity="0.12"
                           />
                           <rect
                             x="60"
@@ -1035,14 +1044,14 @@ function Billetterie() {
                             width="280"
                             height="60"
                             fill="none"
-                            stroke="url(#goldGradient)"
+                            stroke="url(#riverGradient)"
                             strokeWidth="1.5"
                             rx="12"
                           />
                           <text
                             x="200"
                             y="235"
-                            fill="#fbbf24"
+                            fill="#38bdf8"
                             fontSize="10"
                             fontWeight="bold"
                             letterSpacing="3"
@@ -1089,7 +1098,7 @@ function Billetterie() {
                           {/* Perforation Line */}
                           <path
                             d="M 0 390 L 400 390"
-                            stroke="#ca8a04"
+                            stroke="#0284c7"
                             strokeWidth="2"
                             strokeDasharray="8 8"
                             opacity="0.4"
@@ -1140,7 +1149,7 @@ function Billetterie() {
                           <text
                             x="200"
                             y="625"
-                            fill="#d97706"
+                            fill="#38bdf8"
                             fontSize="9"
                             fontWeight="900"
                             letterSpacing="2"

@@ -21,9 +21,6 @@ import { createSeoMeta } from "@/lib/seo";
 import { OptimizedImage } from "@/components/OptimizedImage";
 import { useTranslation } from "react-i18next";
 
-import instrumentsImg from "@/assets/pirogues.webp";
-import piroguesImg from "@/assets/pirogues.webp";
-import crowdImg from "@/assets/baaba-maal.webp";
 import fleuveImg from "@/assets/fleuve.webp";
 import logoNannk from "@/assets/logo-nannk-new.webp";
 import agri1Img from "@/assets/nann-k-agri1.webp";
@@ -34,8 +31,6 @@ import agri5Img from "@/assets/nann-k-agri5.webp";
 import agri6Img from "@/assets/nann-k-agri6.webp";
 import agri7Img from "@/assets/nann-k-agri7.webp";
 import agri8Img from "@/assets/nann-k-agri8.webp";
-
-const thumbs = [instrumentsImg, crowdImg, piroguesImg, fleuveImg];
 
 export const Route = createFileRoute("/nann-k-media")({
   head: () => {
@@ -116,11 +111,9 @@ function StatCard({
 
 function VideoCarousel({
   items,
-  thumbs,
   setActiveVideo,
 }: {
   items: { name: string; id: string }[];
-  thumbs: string[];
   setActiveVideo: (video: { name: string; id: string }) => void;
 }) {
   const [emblaRef] = useEmblaCarousel({
@@ -132,7 +125,7 @@ function VideoCarousel({
   return (
     <div className="overflow-hidden" ref={emblaRef}>
       <div className="flex gap-5">
-        {items.map((item, i: number) => (
+        {items.map((item) => (
           <div key={item.name} className="flex-[0_0_85%] sm:flex-[0_0_45%] lg:flex-[0_0_23%]">
             <article
               onClick={() => setActiveVideo({ name: item.name, id: item.id })}
@@ -144,29 +137,25 @@ function VideoCarousel({
                   setActiveVideo({ name: item.name, id: item.id });
                 }
               }}
-              className="group h-full rounded-xl overflow-hidden glass-dark border border-border/30 transition-all duration-500 hover:border-primary/50 hover:shadow-2xl hover:-translate-y-1 cursor-pointer flex flex-col"
+              className="group h-full rounded-2xl overflow-hidden glass-dark border border-border/40 transition-all duration-500 hover:border-sky-400/60 hover:shadow-2xl hover:-translate-y-1 cursor-pointer flex flex-col"
             >
-              <div className="aspect-video relative overflow-hidden bg-muted/30">
+              <div className="aspect-video relative overflow-hidden bg-[#04111f]">
                 <img
-                  src={thumbs[i % thumbs.length]}
+                  src={`https://img.youtube.com/vi/${item.id}/hqdefault.jpg`}
                   alt={item.name}
                   loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  style={{
-                    objectPosition:
-                      typeof thumbs[i % thumbs.length] === "string" &&
-                      thumbs[i % thumbs.length].includes("instruments")
-                        ? "center 15%"
-                        : undefined,
+                  onError={(e) => {
+                    e.currentTarget.src = fleuveImg;
                   }}
+                  className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 backdrop-blur-xs">
-                  <div className="w-12 h-12 rounded-full bg-primary/90 flex items-center justify-center shadow-lg scale-75 group-hover:scale-100 transition-transform duration-300">
-                    <Play
-                      size={20}
-                      className="text-primary-foreground ml-0.5"
-                      fill="currentColor"
-                    />
+                <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/70 via-transparent to-transparent" />
+                <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-[#04111f]/80 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                  HD
+                </span>
+                <div className="absolute inset-0 flex items-center justify-center bg-[#04111f]/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 backdrop-blur-xs">
+                  <div className="w-12 h-12 rounded-full bg-sky-500 flex items-center justify-center shadow-lg shadow-sky-500/40 scale-75 group-hover:scale-100 transition-transform duration-300">
+                    <Play size={20} className="text-white ml-0.5" fill="currentColor" />
                   </div>
                 </div>
               </div>
@@ -174,7 +163,7 @@ function VideoCarousel({
                 <h4 className="text-sm font-semibold truncate group-hover:text-primary transition-colors">
                   {item.name}
                 </h4>
-                <p className="text-xs text-muted-foreground mt-1 font-serif">Nannka TV</p>
+                <p className="text-xs text-muted-foreground mt-1 font-serif">NANN-k TV</p>
               </div>
             </article>
           </div>
@@ -192,6 +181,7 @@ function NannkMedia() {
     isLocal?: boolean;
   } | null>(null);
   const [activeTab, setActiveTab] = useState(0);
+  const [activePillar, setActivePillar] = useState(0);
 
   const { scrollY } = useScroll();
   const heroY = useTransform(scrollY, [0, 800], ["0%", "40%"]);
@@ -272,10 +262,10 @@ function NannkMedia() {
     {
       icon: PawPrint,
       title: t("nannk.pillar3Title", "Ngaynaka (Élevage)"),
-      color: "from-amber-500 to-orange-700",
-      bg: "bg-amber-500/10 dark:bg-amber-500/20",
-      border: "border-amber-500/30",
-      iconColor: "text-amber-600 dark:text-amber-400",
+      color: "from-cyan-500 to-sky-700",
+      bg: "bg-cyan-500/10 dark:bg-cyan-500/20",
+      border: "border-cyan-500/30",
+      iconColor: "text-cyan-600 dark:text-cyan-400",
       description: t(
         "nannk.pillar3Desc",
         "Développer l'élevage pastoral traditionnel, optimiser la gestion des troupeaux et moderniser la filière.",
@@ -439,33 +429,111 @@ function NannkMedia() {
 
       {/* ──────────────────── SIGNIFICATION DU SIGLE NANN-K ──────────────────── */}
       <section className="container-page py-24 relative overflow-hidden">
-        <div className="text-center mb-16">
+        <div className="text-center mb-12">
           <span className="text-xs uppercase tracking-[0.3em] text-primary mb-3 block font-bold">
             {t("nannk.foundations")}
           </span>
           <h2 className="font-display text-3xl md:text-5xl font-bold uppercase tracking-tight text-foreground">
-            {t("nannk.whatMeans")} <span className="text-gradient-gold">NANN-K</span> ?
+            {t("nannk.whatMeans")} <span className="text-primary">NANN-K</span> ?
           </h2>
           <p className="font-serif text-muted-foreground mt-4 text-base md:text-lg max-w-2xl mx-auto">
             {t("nannk.foundationsDesc")}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-6 max-w-7xl mx-auto">
+        {/* Sélecteur interactif de lettres géantes N · A · N · N · K */}
+        <div className="max-w-5xl mx-auto mb-12">
+          <div className="flex items-center justify-center gap-2 sm:gap-4 mb-8 flex-wrap">
+            {pillars.map((p, idx) => {
+              const letter = p.title.charAt(0);
+              const isActive = activePillar === idx;
+              return (
+                <button
+                  key={`${p.title}-btn`}
+                  type="button"
+                  onClick={() => setActivePillar(idx)}
+                  className={`group relative w-14 h-16 sm:w-20 sm:h-24 rounded-2xl font-display text-3xl sm:text-5xl font-black transition-all duration-300 cursor-pointer flex items-center justify-center border ${
+                    isActive
+                      ? "bg-[#04111f] text-sky-400 border-sky-400 shadow-xl shadow-sky-500/20 -translate-y-1 scale-105"
+                      : "bg-card text-foreground/60 border-border hover:border-primary/40 hover:text-foreground"
+                  }`}
+                  aria-label={p.title}
+                >
+                  <span>{letter}</span>
+                  {idx === 3 && (
+                    <span className="absolute -right-2.5 sm:-right-3.5 text-primary font-black text-xl sm:text-2xl pointer-events-none">
+                      -
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Carte Focus Dynamique du Pilier Sélectionné */}
+          <AnimatePresence mode="wait">
+            {(() => {
+              const current = pillars[activePillar];
+              const CurrentIcon = current.icon;
+              const peulhWord = current.title.split(" (")[0] || "";
+              const frenchWord = current.title.split("(")[1]?.replace(")", "") || "";
+              return (
+                <motion.div
+                  key={current.title}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.25 }}
+                  className="rounded-3xl bg-[#04111f] text-white border border-sky-400/30 p-6 sm:p-10 shadow-2xl relative overflow-hidden"
+                >
+                  <div className="absolute -right-6 -bottom-10 font-display text-[10rem] sm:text-[13rem] font-black text-sky-400/10 leading-none select-none pointer-events-none">
+                    {current.title.charAt(0)}
+                  </div>
+                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-6">
+                    <div className="w-16 h-16 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
+                      <CurrentIcon className="w-8 h-8 text-sky-400" />
+                    </div>
+                    <div className="space-y-2 max-w-2xl">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-extrabold uppercase tracking-widest">
+                          Pilier 0{activePillar + 1} · {frenchWord}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-2xl sm:text-4xl font-black uppercase tracking-tight">
+                        {peulhWord}
+                      </h3>
+                      <p className="text-white/80 font-serif text-base sm:text-lg leading-relaxed">
+                        {current.description}
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })()}
+          </AnimatePresence>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-5 max-w-7xl mx-auto">
           {pillars.map((p, i) => {
             const Icon = p.icon;
             const letter = p.title.charAt(0);
             const peulhWord = p.title.split(" (")[0] || "";
             const frenchWord = p.title.split("(")[1]?.replace(")", "") || "";
+            const isActive = activePillar === i;
 
             return (
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.6, delay: i * 0.15 }}
+                transition={{ duration: 0.6, delay: i * 0.1 }}
                 key={p.title}
-                className={`relative flex flex-col justify-between p-6 rounded-3xl border ${p.border} glass-dark hover:shadow-2xl hover:scale-105 transition-all duration-500 group overflow-hidden`}
+                onClick={() => setActivePillar(i)}
+                className={`relative flex flex-col justify-between p-6 rounded-3xl border cursor-pointer transition-all duration-300 group overflow-hidden ${
+                  isActive
+                    ? "border-sky-400 bg-primary/5 shadow-xl -translate-y-1"
+                    : `${p.border} glass-dark hover:shadow-xl hover:-translate-y-1`
+                }`}
               >
                 {/* Decorative letter background */}
                 <span className="absolute -right-4 -bottom-6 font-display text-8xl md:text-9xl font-black opacity-10 select-none transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-12 pointer-events-none">
@@ -567,7 +635,16 @@ function NannkMedia() {
         </div>
       </section>
 
-      {/* ─────            <span className="text-xs uppercase tracking-widest text-primary mb-3 block font-bold">
+      {/* ──────────────────── POURQUOI NANN-K ? ──────────────────── */}
+      <section className="container-page py-20 border-t border-border bg-muted/10">
+        <div className="max-w-6xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <span className="text-xs uppercase tracking-widest text-primary mb-3 block font-bold">
               {t("nannk.ourRaisonDEtre", "Notre raison d'être")}
             </span>
             <h2 className="font-display text-3xl font-bold mb-10 uppercase tracking-tight text-foreground">
@@ -579,17 +656,26 @@ function NannkMedia() {
               {
                 num: "01",
                 title: t("nannk.why1Title", "Le défi du développement"),
-                text: t("nannk.why1Text", "L'Afrique fait face à des défis colossaux. Les initiatives institutionnelles ne prennent pas toujours racine dans les réalités du terrain. NANN-K naît de ce constat : le changement doit venir des citoyens eux-mêmes."),
+                text: t(
+                  "nannk.why1Text",
+                  "L'Afrique fait face à des défis colossaux. Les initiatives institutionnelles ne prennent pas toujours racine dans les réalités du terrain. NANN-K naît de ce constat : le changement doit venir des citoyens eux-mêmes.",
+                ),
               },
               {
                 num: "02",
                 title: t("nannk.why2Title", "Une réponse aux populations"),
-                text: t("nannk.why2Text", "Emplois, revenus, sécurité alimentaire : les besoins sont criants. NANN-K donne les outils : formations, accès au financement, équipements et visibilité médiatique forte."),
+                text: t(
+                  "nannk.why2Text",
+                  "Emplois, revenus, sécurité alimentaire : les besoins sont criants. NANN-K donne les outils : formations, accès au financement, équipements et visibilité médiatique forte.",
+                ),
               },
               {
                 num: "03",
                 title: t("nannk.why3Title", "L'agriculture, priorité nationale"),
-                text: t("nannk.why3Text", "Le Sénégal a fait de l'agriculture son moteur de croissance. NANN-K est l'alternative concrète : un accompagnement terrain, proche des agriculteurs."),
+                text: t(
+                  "nannk.why3Text",
+                  "Le Sénégal a fait de l'agriculture son moteur de croissance. NANN-K est l'alternative concrète : un accompagnement terrain, proche des agriculteurs.",
+                ),
               },
             ].map((item, i) => (
               <motion.div
@@ -701,11 +787,7 @@ function NannkMedia() {
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.3 }}
           >
-            <VideoCarousel
-              items={categories[activeTab].items}
-              thumbs={thumbs}
-              setActiveVideo={setActiveVideo}
-            />
+            <VideoCarousel items={categories[activeTab].items} setActiveVideo={setActiveVideo} />
           </motion.div>
         </AnimatePresence>
       </section>

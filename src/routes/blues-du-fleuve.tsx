@@ -100,6 +100,7 @@ function BluesDuFleuve() {
   const [activePresTab, setActivePresTab] = useState(0);
   const [activeArtistIdx, setActiveArtistIdx] = useState(0);
   const [activeVideoIdx, setActiveVideoIdx] = useState(0);
+  const [showFullProducerMsg, setShowFullProducerMsg] = useState(false);
 
   const { scrollYProgress: pageScrollProgress } = useScroll();
   const smoothPageProgress = useSpring(pageScrollProgress, {
@@ -1016,12 +1017,13 @@ function BluesDuFleuve() {
               <div
                 key={`strip-${i}-${img.id}`}
                 onClick={() => openLightbox(i % 10)}
-                className="relative w-64 sm:w-80 aspect-16/10 rounded-2xl overflow-hidden border border-border shadow-md group cursor-pointer shrink-0"
+                className="relative h-52 sm:h-60 w-auto rounded-2xl overflow-hidden border border-border shadow-md group cursor-pointer shrink-0 bg-[#04111f]"
               >
-                <OptimizedImage
+                <img
                   src={img.src}
                   alt={img.alt}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                  loading="lazy"
+                  className="h-full w-auto block transition-transform duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
                   <span className="text-xs font-semibold text-white line-clamp-1">{img.alt}</span>
@@ -1473,25 +1475,64 @@ function BluesDuFleuve() {
                       <p className="text-foreground font-medium border-l-4 border-primary pl-4 sm:pl-5 py-2 bg-primary/[0.04] rounded-r-xl">
                         {t("festival.producerMsg1")}
                       </p>
-                      <p>{t("festival.producerMsg2")}</p>
-                      <p>{t("festival.producerMsg3")}</p>
-                      <p>{t("festival.producerMsg4")}</p>
-                      <p className="text-foreground/90 font-medium">{t("festival.producerMsg5")}</p>
+                      <p className={!showFullProducerMsg ? "line-clamp-3" : ""}>
+                        {t("festival.producerMsg2")}
+                      </p>
 
-                      {/* Encadré spécial : Ndioum & Hommage à Birom Diop dit Baye Fall */}
-                      <div className="my-6 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 sm:p-6 space-y-4">
-                        <div className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.25em] text-primary">
-                          <Heart size={13} className="text-primary" />
-                          <span>Ndioum &amp; Hommage à Birom Diop dit Baye Fall</span>
-                        </div>
-                        <p className="text-foreground/90">{t("festival.producerMsg6")}</p>
-                        <p className="text-foreground/90">{t("festival.producerMsg7")}</p>
-                        <p className="italic text-foreground">{t("festival.producerMsg8")}</p>
+                      <AnimatePresence initial={false}>
+                        {showFullProducerMsg && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                            className="overflow-hidden space-y-5"
+                          >
+                            <p>{t("festival.producerMsg3")}</p>
+                            <p>{t("festival.producerMsg4")}</p>
+                            <p className="text-foreground/90 font-medium">
+                              {t("festival.producerMsg5")}
+                            </p>
+
+                            {/* Encadré spécial : Ndioum & Hommage à Birom Diop dit Baye Fall */}
+                            <div className="my-6 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 sm:p-6 space-y-4">
+                              <div className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.25em] text-primary">
+                                <Heart size={13} className="text-primary" />
+                                <span>Ndioum &amp; Hommage à Birom Diop dit Baye Fall</span>
+                              </div>
+                              <p className="text-foreground/90">{t("festival.producerMsg6")}</p>
+                              <p className="text-foreground/90">{t("festival.producerMsg7")}</p>
+                              <p className="italic text-foreground">{t("festival.producerMsg8")}</p>
+                            </div>
+
+                            <p>{t("festival.producerMsg9")}</p>
+                            <p>{t("festival.producerMsg10")}</p>
+                            <p className="text-foreground font-semibold">
+                              {t("festival.producerMsg11")}
+                            </p>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
+                      <div className="pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowFullProducerMsg((prev) => !prev)}
+                          className="inline-flex items-center gap-2 rounded-full bg-primary/10 hover:bg-primary text-primary hover:text-white border border-primary/25 px-6 py-2.5 text-xs font-black uppercase tracking-[0.2em] transition-all cursor-pointer"
+                        >
+                          {showFullProducerMsg ? (
+                            <>
+                              <span>Réduire</span>
+                              <ChevronUp size={15} />
+                            </>
+                          ) : (
+                            <>
+                              <span>Lire tout</span>
+                              <ChevronDown size={15} />
+                            </>
+                          )}
+                        </button>
                       </div>
-
-                      <p>{t("festival.producerMsg9")}</p>
-                      <p>{t("festival.producerMsg10")}</p>
-                      <p className="text-foreground font-semibold">{t("festival.producerMsg11")}</p>
                     </div>
                   </div>
 
@@ -1964,37 +2005,28 @@ function BluesDuFleuve() {
             </button>
           </motion.div>
 
-          {/* Mosaïque Bento des 4 Clichés Phares */}
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-4 gap-4 md:h-[440px]">
-            {galleryImages.slice(0, 4).map((img, idx) => (
+          {/* Mosaïque Masonry sans aucune coupure (proportions 100% respectées) */}
+          <div className="mt-10 columns-1 sm:columns-2 lg:columns-4 gap-4 space-y-4">
+            {galleryImages.slice(0, 8).map((img, idx) => (
               <motion.div
                 key={`bento-${img.id}`}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.55, delay: idx * 0.08 }}
+                transition={{ duration: 0.5, delay: idx * 0.06 }}
                 onClick={() => openLightbox(idx)}
-                className={`group relative rounded-3xl overflow-hidden border border-border cursor-pointer shadow-lg ${
-                  idx === 0
-                    ? "md:col-span-2 md:row-span-2 min-h-72"
-                    : idx === 1
-                      ? "md:col-span-2 min-h-52"
-                      : "md:col-span-1 min-h-52"
-                }`}
+                className="group relative break-inside-avoid rounded-2xl overflow-hidden border border-border cursor-pointer shadow-lg bg-[#04111f]"
               >
-                <OptimizedImage
+                <img
                   src={img.src}
                   alt={img.alt}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
-                  objectPosition={img.objectPosition}
+                  loading="lazy"
+                  className="w-full h-auto block transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/85 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
-                <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
-                  <span className="text-xs sm:text-sm font-bold text-white line-clamp-2">
-                    {img.alt}
-                  </span>
-                  <span className="h-9 w-9 rounded-full bg-sky-500/90 text-white flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                    <Zap size={15} />
+                <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/85 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between gap-3 p-4">
+                  <span className="text-xs font-bold text-white line-clamp-2">{img.alt}</span>
+                  <span className="h-8 w-8 rounded-full bg-sky-500/90 text-white flex items-center justify-center shrink-0">
+                    <Zap size={14} />
                   </span>
                 </div>
               </motion.div>
@@ -2002,23 +2034,23 @@ function BluesDuFleuve() {
           </div>
         </div>
 
-        {/* Double Pellicule Cinéma en Mouvement Contraire */}
+        {/* Double Pellicule Cinéma en Mouvement Contraire (largeur auto = zéro image coupée) */}
         <div className="space-y-4">
           {/* Ruban 1 : glissement vers la gauche */}
           <div className="relative overflow-hidden">
-            <div className="flex gap-4 w-max animate-[marquee_48s_linear_infinite] hover:[animation-play-state:paused]">
-              {[...galleryImages.slice(4, 17), ...galleryImages.slice(4, 17)].map((img, i) => (
+            <div className="flex gap-4 w-max animate-[marquee_52s_linear_infinite] hover:[animation-play-state:paused]">
+              {[...galleryImages.slice(8, 20), ...galleryImages.slice(8, 20)].map((img, i) => (
                 <button
                   key={`row1-${i}-${img.id}`}
                   type="button"
-                  onClick={() => openLightbox(4 + (i % 13))}
-                  className="group relative h-44 sm:h-52 w-68 sm:w-80 rounded-2xl overflow-hidden border border-border shrink-0 cursor-pointer shadow-md"
+                  onClick={() => openLightbox(8 + (i % 12))}
+                  className="group relative h-52 sm:h-64 w-auto rounded-2xl overflow-hidden border border-border shrink-0 cursor-pointer shadow-md bg-[#04111f]"
                 >
                   <img
                     src={img.src}
                     alt={img.alt}
                     loading="lazy"
-                    className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-110"
+                    className="h-full w-auto block transition-transform duration-700 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3.5">
                     <span className="text-xs font-bold text-white line-clamp-1">{img.alt}</span>
@@ -2030,21 +2062,21 @@ function BluesDuFleuve() {
 
           {/* Ruban 2 : glissement en sens inverse (vers la droite) */}
           <div className="relative overflow-hidden">
-            <div className="flex gap-4 w-max animate-[marquee_52s_linear_infinite_reverse] hover:[animation-play-state:paused]">
-              {[...galleryImages.slice(17), ...galleryImages.slice(17)].map((img, i) => {
-                const sliceLen = Math.max(1, galleryImages.length - 17);
+            <div className="flex gap-4 w-max animate-[marquee_56s_linear_infinite_reverse] hover:[animation-play-state:paused]">
+              {[...galleryImages.slice(20), ...galleryImages.slice(20)].map((img, i) => {
+                const sliceLen = Math.max(1, galleryImages.length - 20);
                 return (
                   <button
                     key={`row2-${i}-${img.id}`}
                     type="button"
-                    onClick={() => openLightbox(17 + (i % sliceLen))}
-                    className="group relative h-44 sm:h-52 w-68 sm:w-80 rounded-2xl overflow-hidden border border-border shrink-0 cursor-pointer shadow-md"
+                    onClick={() => openLightbox(20 + (i % sliceLen))}
+                    className="group relative h-52 sm:h-64 w-auto rounded-2xl overflow-hidden border border-border shrink-0 cursor-pointer shadow-md bg-[#04111f]"
                   >
                     <img
                       src={img.src}
                       alt={img.alt}
                       loading="lazy"
-                      className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-110"
+                      className="h-full w-auto block transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3.5">
                       <span className="text-xs font-bold text-white line-clamp-1">{img.alt}</span>
