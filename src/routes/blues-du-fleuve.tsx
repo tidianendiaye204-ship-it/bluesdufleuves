@@ -35,7 +35,7 @@ import { PageSkeleton } from "@/components/PageSkeleton";
 import { OptimizedImage } from "@/components/OptimizedImage";
 import { Lightbox } from "@/components/Lightbox";
 import { AnimatedText } from "@/components/AnimatedText";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform, useSpring } from "framer-motion";
 import { artistes, piliers, videos, galleryImages } from "@/data/festival-content";
 import { MagneticButton } from "@/components/MagneticButton";
 import { Countdown } from "@/components/Countdown";
@@ -98,6 +98,15 @@ function BluesDuFleuve() {
   const [heroSlideIdx, setHeroSlideIdx] = useState(0);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
   const [activePresTab, setActivePresTab] = useState(0);
+  const [activeArtistIdx, setActiveArtistIdx] = useState(0);
+  const [activeVideoIdx, setActiveVideoIdx] = useState(0);
+
+  const { scrollYProgress: pageScrollProgress } = useScroll();
+  const smoothPageProgress = useSpring(pageScrollProgress, {
+    stiffness: 120,
+    damping: 28,
+    restDelta: 0.001,
+  });
 
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
@@ -232,10 +241,19 @@ function BluesDuFleuve() {
 
   return (
     <>
-      {/* ──────────────────── HERO : TEXTES & PHOTOS DÉFILANTS (STYLE CJS) ──────────────────── */}
-      <section ref={heroRef} className="relative min-h-[90vh] overflow-hidden bg-[#04111f]">
-        <motion.div style={{ y: bgY }} className="absolute inset-0 bg-[#04111f] overflow-hidden">
-          {/* Fallback local immédiat pendant le chargement du flux YouTube */}
+      {/* Barre de progression fluviale lumineuse tout en haut de l'écran */}
+      <motion.div
+        style={{ scaleX: smoothPageProgress }}
+        className="fixed top-0 left-0 right-0 h-1 bg-linear-to-r from-primary via-sky-400 to-cyan-300 origin-left z-60 pointer-events-none shadow-[0_0_16px_rgba(56,189,248,0.8)]"
+      />
+
+      {/* ──────────────────── HERO CINÉMA PLEIN ÉCRAN & ROUTE DU FLEUVE ──────────────────── */}
+      <section
+        ref={heroRef}
+        className="relative min-h-[95vh] flex flex-col justify-between overflow-hidden bg-[#030d18]"
+      >
+        {/* Scène vidéo plein écran avec parallaxe fluide */}
+        <motion.div style={{ y: bgY }} className="absolute inset-0 bg-[#030d18] overflow-hidden">
           <video
             autoPlay
             loop
@@ -247,7 +265,6 @@ function BluesDuFleuve() {
             <source src="/videohdfestival.mp4" type="video/mp4" />
           </video>
 
-          {/* Vidéo officielle en arrière-plan (YouTube Short IHAWprBOmzs) */}
           <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
             <iframe
               src="https://www.youtube.com/embed/IHAWprBOmzs?autoplay=1&mute=1&loop=1&playlist=IHAWprBOmzs&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0"
@@ -257,89 +274,92 @@ function BluesDuFleuve() {
             />
           </div>
 
-          {/* Voiles cinématiques Bleu Fleuve profond & lumineux */}
-          <div className="absolute inset-0 bg-linear-to-r from-[#04111f]/80 via-[#061a2e]/55 to-[#04111f]/35" />
-          <div className="absolute inset-0 bg-linear-to-b from-[#04111f]/50 via-transparent to-[#04111f]" />
+          {/* Voiles cinématiques aérés pour laisser respirer l'image tout en gardant un contraste royal */}
+          <div className="absolute inset-0 bg-linear-to-r from-[#030d18]/85 via-[#04111f]/45 to-[#030d18]/25" />
+          <div className="absolute inset-0 bg-linear-to-b from-[#030d18]/55 via-transparent to-[#030d18]" />
+
+          {/* Reflets d'eau animés subtils */}
+          <motion.div
+            animate={{ opacity: [0.2, 0.45, 0.2], scale: [1, 1.08, 1] }}
+            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -bottom-32 left-1/4 w-[38rem] h-[18rem] rounded-full bg-sky-500/20 blur-[120px] pointer-events-none"
+          />
         </motion.div>
 
-        <div className="container-page pt-24 pb-16 md:pt-36 md:pb-24 relative grid gap-8 lg:gap-10 lg:grid-cols-12 lg:items-center z-10">
-          {/* Colonne Gauche (7 cols) : Identité + Texte Rotatif Dynamique + Actions */}
-          <div className="lg:col-span-7 min-w-0">
-            <div className="mb-4 sm:mb-5">
+        {/* Contenu Principal Monumental */}
+        <div className="container-page pt-24 sm:pt-32 md:pt-36 pb-8 relative z-10 flex-1 flex flex-col justify-center">
+          <div className="max-w-4xl min-w-0">
+            {/* Identité : Logo sans carte + Badge 18ème édition */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7 }}
+              className="flex flex-wrap items-center gap-4 sm:gap-5 mb-6"
+            >
               <img
                 src="/logo-festival.webp"
                 alt="Les Blues du Fleuve — Logo officiel"
-                className="h-16 sm:h-20 md:h-24 w-auto object-contain rounded-xl shadow-lg"
+                className="h-16 sm:h-20 md:h-24 w-auto object-contain rounded-xl shadow-[0_12px_35px_rgba(0,0,0,0.45)]"
               />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 mb-4 sm:mb-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 backdrop-blur-md px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.22em] sm:tracking-[0.28em] text-sky-300">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-sky-400/35 bg-[#04111f]/65 backdrop-blur-xl px-4 py-2 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.26em] text-sky-200 shadow-lg">
                 <span className="h-2 w-2 rounded-full bg-sky-400 animate-pulse shrink-0" />
                 <span>{t("festival.internationalFestival")}</span>
               </div>
-            </div>
+            </motion.div>
 
+            {/* Titre Sculptural Géant */}
             <AnimatedText
               el="h1"
               text={t("festival.title")}
-              className="luxury-text text-4xl sm:text-6xl md:text-7xl xl:text-8xl mb-4 text-white uppercase tracking-tighter drop-shadow-[0_6px_24px_rgba(0,0,0,0.5)]"
-              delay={0.15}
+              className="luxury-text text-5xl sm:text-7xl md:text-8xl xl:text-[6.5rem] leading-[0.92] mb-5 text-white uppercase tracking-tighter drop-shadow-[0_10px_35px_rgba(0,0,0,0.65)]"
+              delay={0.12}
             />
 
-            {/* Bandeau de texte rotatif animé (Style Bokk | Jang | Ligeey) */}
-            <div className="my-4 sm:my-5 rounded-2xl bg-white/[0.07] backdrop-blur-xl border border-white/15 p-3.5 sm:px-5 sm:py-4 overflow-hidden">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
-                <span className="text-[10px] font-black uppercase tracking-[0.22em] text-sky-400">
-                  Piliers en mouvement
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {heroSlides.map((s, idx) => (
-                    <button
-                      key={s.word}
-                      type="button"
-                      onClick={() => setHeroSlideIdx(idx)}
-                      className={`px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
-                        idx === heroSlideIdx
-                          ? "bg-sky-500 text-white shadow-sm"
-                          : "bg-white/10 text-white/60 hover:text-white"
-                      }`}
-                    >
-                      {s.word}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="min-h-12 flex items-center">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentHero.word}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -16 }}
-                    transition={{ duration: 0.4, ease: "easeOut" }}
-                    className="flex items-center gap-3 min-w-0"
-                  >
-                    <span className="h-8 w-1 rounded-full bg-sky-400 shrink-0" />
-                    <p className="text-sm sm:text-base md:text-lg font-serif italic text-white/95 break-words">
-                      « {currentHero.motto} »
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+            {/* Ticker Cinétique Élégant (Culture · Solidarité · Environnement · Émergence) */}
+            <div className="mb-5 flex flex-wrap items-center gap-2">
+              {heroSlides.map((s, idx) => (
+                <button
+                  key={s.word}
+                  type="button"
+                  onClick={() => setHeroSlideIdx(idx)}
+                  className={`px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.2em] transition-all cursor-pointer backdrop-blur-md border ${
+                    idx === heroSlideIdx
+                      ? "bg-sky-500 text-white border-sky-400 shadow-[0_0_20px_rgba(14,165,233,0.45)]"
+                      : "bg-white/8 text-white/70 border-white/15 hover:text-white hover:bg-white/15"
+                  }`}
+                >
+                  {s.word}
+                </button>
+              ))}
             </div>
 
-            <div className="space-y-4 max-w-2xl">
-              <p className="text-sm sm:text-lg font-light text-white/90 leading-relaxed">
-                {t("festival.heroDesc1")}{" "}
-                <strong className="font-extrabold text-sky-300">Baaba MAAL</strong>
-                {t("festival.heroDesc1b")}
-              </p>
+            <div className="min-h-9 mb-4">
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={currentHero.word}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.35 }}
+                  className="text-base sm:text-xl md:text-2xl font-serif italic text-sky-200/95 drop-shadow"
+                >
+                  « {currentHero.motto} »
+                </motion.p>
+              </AnimatePresence>
+            </div>
 
+            <p className="text-sm sm:text-lg text-white/90 font-light leading-relaxed max-w-2xl">
+              {t("festival.heroDesc1")}{" "}
+              <strong className="font-extrabold text-sky-300">Baaba MAAL</strong>
+              {t("festival.heroDesc1b")}
+            </p>
+
+            {/* Accordéon Vision optionnel ultra-discret */}
+            <div className="mt-3">
               <button
                 type="button"
                 onClick={() => setShowFullDescription(!showFullDescription)}
-                className="text-sky-300 hover:text-white text-xs flex items-center gap-1.5 font-bold uppercase tracking-[0.18em] transition-colors cursor-pointer"
+                className="text-sky-300 hover:text-white text-xs inline-flex items-center gap-1.5 font-bold uppercase tracking-[0.2em] transition-colors cursor-pointer"
               >
                 {showFullDescription ? (
                   <>
@@ -358,7 +378,7 @@ function BluesDuFleuve() {
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="overflow-hidden space-y-3 text-xs sm:text-sm text-white/80 leading-relaxed p-4 rounded-2xl bg-white/[0.06] border border-white/10"
+                    className="overflow-hidden mt-3 max-w-2xl space-y-3 text-xs sm:text-sm text-white/85 leading-relaxed p-4 sm:p-5 rounded-2xl bg-[#04111f]/80 backdrop-blur-xl border border-white/15"
                   >
                     <p>{t("festival.heroDesc2")}</p>
                     <p>{t("festival.heroLongDesc1")}</p>
@@ -366,176 +386,129 @@ function BluesDuFleuve() {
                   </motion.div>
                 )}
               </AnimatePresence>
+            </div>
 
-              {/* Badges d'information */}
-              <div className="pt-1 flex flex-wrap gap-2">
-                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-white">
-                  <MapPin size={14} className="text-sky-400 shrink-0" />
-                  <span className="text-xs sm:text-sm font-semibold">
-                    {FESTIVAL_CONFIG.location}
-                  </span>
-                </div>
-                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-white">
-                  <Calendar size={14} className="text-sky-400 shrink-0" />
-                  <span className="text-xs sm:text-sm font-semibold">
-                    {FESTIVAL_CONFIG.dateTexte}
-                  </span>
-                </div>
-                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-500/20 backdrop-blur-md border border-sky-400/40 text-sky-200">
-                  <Sparkles size={14} className="text-sky-300 shrink-0" />
-                  <span className="text-xs sm:text-sm font-bold">Sorano (Dakar) · 27 Nov 2026</span>
-                </div>
-              </div>
+            {/* Boutons d'Action Principaux */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.25 }}
+              className="mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5"
+            >
+              <MagneticButton>
+                <a
+                  href="https://events.in-tickets-sn.com/evenements/les-blues-du-fleuves"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2.5 w-full sm:w-fit bg-sky-500 hover:bg-sky-400 px-7 py-4 rounded-full text-white font-black uppercase tracking-[0.18em] text-xs shadow-[0_12px_35px_rgba(14,165,233,0.4)] transition-all"
+                >
+                  <Ticket size={16} className="shrink-0" />
+                  <span>Acheter Ticket · 27 Nov (Sorano)</span>
+                  <ExternalLink size={14} className="shrink-0" />
+                </a>
+              </MagneticButton>
 
-              {/* Compte à rebours */}
-              <div className="pt-2">
-                <Countdown targetDate={FESTIVAL_CONFIG.startDate} />
-              </div>
-
-              {/* Boutons d'action */}
-              <div className="pt-3 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+              <MagneticButton>
                 <a
                   href="#en-route"
                   onClick={(e) => {
                     e.preventDefault();
                     document.getElementById("en-route")?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center justify-center gap-2.5 relative z-50 w-full sm:w-fit bg-sky-500 hover:bg-sky-400 px-5 sm:px-6 py-3.5 rounded-full text-white font-bold uppercase tracking-widest text-[11px] sm:text-xs shadow-lg shadow-sky-500/25 transition-all hover:-translate-y-0.5"
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-fit px-7 py-4 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-xl border border-white/25 text-white font-bold uppercase tracking-[0.18em] text-xs transition-all"
                 >
-                  <Sparkles size={15} className="shrink-0" />
-                  <span>En route vers les Blues · 27 Nov</span>
+                  <span>Découvrir le Parcours 2026</span>
+                  <ArrowRight size={15} className="shrink-0" />
                 </a>
-                <a
-                  href="#billetterie"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById("billetterie")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="inline-flex items-center justify-center gap-2 relative z-50 w-full sm:w-fit px-5 sm:px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 text-white font-bold uppercase tracking-widest text-[11px] sm:text-xs transition-all"
-                >
-                  <span>{t("festival.viewProgram")}</span>
-                  <ArrowRight size={14} className="shrink-0" />
-                </a>
-                <a
-                  href="https://lesbluesdufleuve.com/"
-                  target="_blank"
-                  rel="noopener"
-                  title="Site officiel du Festival Les Blues du Fleuve — lesbluesdufleuve.com"
-                  className="inline-flex items-center justify-center gap-2 relative z-50 w-full sm:w-fit px-5 py-3.5 rounded-full bg-white/5 hover:bg-white/15 backdrop-blur-md border border-sky-400/35 text-sky-200 font-bold uppercase tracking-widest text-[11px] sm:text-xs transition-all"
-                >
-                  <Globe size={14} className="text-sky-400 shrink-0" />
-                  <span>lesbluesdufleuve.com</span>
-                </a>
-              </div>
-            </div>
-          </div>
+              </MagneticButton>
 
-          {/* Colonne Droite (5 cols) : Carrousel Photo & Story Automatique */}
-          <div className="lg:col-span-5 min-w-0">
-            <div className="relative mx-auto max-w-sm lg:max-w-md">
-              <div className="relative rounded-3xl overflow-hidden border border-white/20 bg-[#06182c] shadow-[0_25px_70px_rgba(0,0,0,0.65)] aspect-4/5">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentHero.img}
-                    initial={{ opacity: 0, scale: 1.06 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.65, ease: "easeOut" }}
-                    className="absolute inset-0"
+              <a
+                href="https://lesbluesdufleuve.com/"
+                target="_blank"
+                rel="noopener"
+                title="Site officiel du Festival Les Blues du Fleuve — lesbluesdufleuve.com"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-fit px-5 py-4 rounded-full bg-[#04111f]/55 hover:bg-[#04111f]/80 backdrop-blur-md border border-sky-400/35 text-sky-200 font-bold uppercase tracking-[0.16em] text-xs transition-all"
+              >
+                <Globe size={14} className="text-sky-400 shrink-0" />
+                <span>lesbluesdufleuve.com</span>
+              </a>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* ── DOCK DE VERRE FLOTTANT : LA ROUTE DU FLEUVE (3 ESCALES) + COMPTE À REBOURS ── */}
+        <div className="container-page pb-10 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.35 }}
+            className="rounded-3xl border border-white/15 bg-[#04111f]/75 backdrop-blur-2xl p-4 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.65)]"
+          >
+            <div className="grid lg:grid-cols-12 gap-5 lg:gap-6 items-center">
+              {/* Les 3 escales fluviales animées (7 cols) */}
+              <div className="lg:col-span-7 grid sm:grid-cols-3 gap-3 relative">
+                {[
+                  {
+                    step: "Escale 01",
+                    city: "Dakar · Sorano",
+                    date: "27 Nov 2026 · 21h",
+                    sub: "Concert d'Ouverture",
+                    href: "#en-route",
+                  },
+                  {
+                    step: "Escale 02",
+                    city: "Ndioum",
+                    date: "04–06 Déc 2026",
+                    sub: "Ville Hôte 18e Édition",
+                    href: "#presentation-podor",
+                  },
+                  {
+                    step: "Escale 03",
+                    city: "Podor · Le Quai",
+                    date: "04–06 Déc 2026",
+                    sub: "Berceau Historique",
+                    href: "#billetterie",
+                  },
+                ].map((escale, idx) => (
+                  <a
+                    key={escale.city}
+                    href={escale.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document.querySelector(escale.href)?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="group relative rounded-2xl border border-white/12 bg-white/[0.05] hover:bg-sky-500/15 hover:border-sky-400/45 p-3.5 sm:p-4 transition-all"
                   >
-                    <OptimizedImage
-                      src={currentHero.img}
-                      alt={currentHero.title}
-                      className="h-full w-full"
-                      objectPosition={currentHero.pos}
-                      priority
-                    />
-                    <div className="absolute inset-0 bg-linear-to-t from-[#030d18] via-[#030d18]/35 to-black/20" />
-                  </motion.div>
-                </AnimatePresence>
-
-                {/* Barres de progression style Story en haut */}
-                <div className="absolute top-4 left-4 right-4 z-20 space-y-3">
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {heroSlides.map((s, idx) => (
-                      <button
-                        key={s.title}
-                        type="button"
-                        onClick={() => setHeroSlideIdx(idx)}
-                        aria-label={s.title}
-                        className="h-1.5 rounded-full bg-white/25 overflow-hidden cursor-pointer"
-                      >
-                        <motion.div
-                          className="h-full bg-sky-400"
-                          initial={{ width: idx < heroSlideIdx ? "100%" : "0%" }}
-                          animate={{
-                            width:
-                              idx === heroSlideIdx ? "100%" : idx < heroSlideIdx ? "100%" : "0%",
-                          }}
-                          transition={{
-                            duration: idx === heroSlideIdx ? 4.8 : 0.2,
-                            ease: "linear",
-                          }}
-                        />
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#04111f]/80 backdrop-blur-md border border-sky-400/35 text-sky-300 text-[10px] font-extrabold uppercase tracking-[0.18em]">
-                      <Sparkles size={11} className="text-sky-400" />
-                      {currentHero.badge}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setHeroSlideIdx(
-                            (prev) => (prev - 1 + heroSlides.length) % heroSlides.length,
-                          )
-                        }
-                        aria-label="Diapositive précédente"
-                        className="h-8 w-8 rounded-full bg-black/50 hover:bg-sky-500 text-white flex items-center justify-center backdrop-blur-md border border-white/15 transition-colors cursor-pointer"
-                      >
-                        <ChevronLeft size={15} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setHeroSlideIdx((prev) => (prev + 1) % heroSlides.length)}
-                        aria-label="Diapositive suivante"
-                        className="h-8 w-8 rounded-full bg-black/50 hover:bg-sky-500 text-white flex items-center justify-center backdrop-blur-md border border-white/15 transition-colors cursor-pointer"
-                      >
-                        <ChevronRight size={15} />
-                      </button>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-[9px] font-black uppercase tracking-[0.24em] text-sky-300">
+                        {escale.step}
+                      </span>
+                      <span className="h-2 w-2 rounded-full bg-sky-400 group-hover:scale-125 transition-transform" />
                     </div>
-                  </div>
-                </div>
+                    <p className="font-display text-base sm:text-lg font-black text-white leading-tight">
+                      {escale.city}
+                    </p>
+                    <p className="text-[11px] font-bold text-sky-200 mt-0.5">{escale.date}</p>
+                    <p className="text-[11px] text-white/65 font-serif mt-0.5">{escale.sub}</p>
+                    {idx < 2 && (
+                      <ChevronRight
+                        size={14}
+                        className="hidden sm:block absolute -right-2.5 top-1/2 -translate-y-1/2 text-sky-400/60 z-10"
+                      />
+                    )}
+                  </a>
+                ))}
+              </div>
 
-                {/* Légende dynamique en bas de l'image */}
-                <div className="absolute bottom-4 left-4 right-4 z-20 p-4 sm:p-5 rounded-2xl bg-[#04111f]/85 backdrop-blur-xl border border-white/15">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={currentHero.title}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -12 }}
-                      transition={{ duration: 0.35 }}
-                    >
-                      <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-sky-400 mb-1">
-                        {currentHero.subtitle}
-                      </p>
-                      <h2 className="font-display text-xl sm:text-2xl font-bold text-white leading-tight">
-                        {currentHero.title}
-                      </h2>
-                      <p className="text-xs text-white/80 font-serif mt-1.5 line-clamp-2">
-                        {currentHero.desc}
-                      </p>
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
+              {/* Compte à rebours compact intégré (5 cols) */}
+              <div className="lg:col-span-5">
+                <Countdown
+                  targetDate={FESTIVAL_CONFIG.startDate}
+                  className="!p-3.5 sm:!p-4 !bg-white/[0.04] !border-white/12"
+                />
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -1060,7 +1033,10 @@ function BluesDuFleuve() {
       </section>
 
       {/* ──────────────────── PRÉSENTATION : CARROUSEL INTERACTIF PODOR & NDIOUM ──────────────────── */}
-      <section className="relative border-b border-border bg-muted/25 overflow-hidden">
+      <section
+        id="presentation-podor"
+        className="relative border-b border-border bg-muted/25 overflow-hidden"
+      >
         <div className="container-page py-20 md:py-28">
           <div className="max-w-6xl mx-auto">
             {/* Header + Chiffres clés animés */}
@@ -1757,226 +1733,470 @@ function BluesDuFleuve() {
         </div>
       </section>
 
-      {/* ──────────────────── ARTISTES (CARTES ÉPURÉES BLEU FLEUVE) ──────────────────── */}
-      <section className="relative border-b border-border bg-background overflow-hidden">
-        <div className="container-page py-24 relative z-10">
+      {/* ──────────────────── ARTISTES : SCÈNE PANORAMIQUE ACCORDÉON INTERACTIF ──────────────────── */}
+      <section className="relative border-b border-border bg-[#04111f] text-white overflow-hidden">
+        <div className="absolute -top-32 right-1/4 w-[32rem] h-[32rem] bg-sky-500/12 rounded-full blur-[140px] pointer-events-none" />
+        <div className="absolute -bottom-32 left-1/4 w-[28rem] h-[28rem] bg-primary/20 rounded-full blur-[140px] pointer-events-none" />
+
+        <div className="container-page py-24 md:py-28 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8 }}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16"
+            className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14"
           >
             <div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-sm mb-6">
-                <Music2 size={14} className="text-primary" />
-                <span className="text-xs uppercase tracking-[0.4em] text-primary font-bold">
-                  {t("festival.lineup")}
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-sky-400/35 bg-sky-500/15 backdrop-blur-sm mb-5">
+                <Music2 size={14} className="text-sky-300" />
+                <span className="text-xs uppercase tracking-[0.35em] text-sky-300 font-bold">
+                  {t("festival.lineup")} · 18ème Édition
                 </span>
               </div>
-              <h2 className="luxury-text text-4xl md:text-5xl lg:text-6xl font-black text-foreground uppercase tracking-tighter mb-4">
+              <h2 className="luxury-text text-4xl sm:text-5xl lg:text-7xl font-black text-white uppercase tracking-tighter mb-3">
                 {t("festival.artists")}
               </h2>
-              <p className="text-lg text-muted-foreground font-serif">
-                {t("festival.artistsSubtitle")}
+              <p className="text-base sm:text-lg text-white/75 font-serif">
+                {t("festival.artistsSubtitle")} Survolez ou touchez un artiste pour déployer son
+                univers.
               </p>
             </div>
-            <div className="flex items-center gap-2 text-sm text-primary font-bold">
-              <Star size={16} className="text-primary fill-primary" />
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/8 border border-white/15 text-xs sm:text-sm text-sky-300 font-bold self-start md:self-auto">
+              <Star size={15} className="text-sky-400 fill-sky-400" />
               <span>{t("festival.confirmedArtists")}</span>
             </div>
           </motion.div>
 
-          <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-            {artistes.map((a, idx) => (
-              <motion.article
-                key={a.nom}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.5, delay: idx * 0.08 }}
-                onClick={() => setSelectedArtist(a)}
-                className="group relative rounded-3xl border border-border bg-card overflow-hidden transition-all duration-500 hover:shadow-2xl hover:border-primary/40 hover:-translate-y-2 cursor-pointer flex flex-col"
-              >
-                <div className="relative aspect-4/5 bg-muted overflow-hidden">
-                  {a.img ? (
-                    <OptimizedImage
-                      src={a.img}
-                      alt={a.nom}
-                      className="absolute inset-0 w-full h-full transition-transform duration-700 group-hover:scale-110"
-                      objectPosition={a.objectPosition}
-                      objectFit="cover"
-                    />
+          {/* DESKTOP : Accordéon Panoramique Cinoramas (5 panneaux extensibles) */}
+          <div className="hidden lg:flex gap-3.5 h-[540px]">
+            {artistes.map((a, idx) => {
+              const isExpanded = activeArtistIdx === idx;
+              return (
+                <div
+                  key={a.nom}
+                  onMouseEnter={() => setActiveArtistIdx(idx)}
+                  onClick={() => setSelectedArtist(a)}
+                  style={{ flex: isExpanded ? 3.4 : 1 }}
+                  className={`group relative rounded-3xl overflow-hidden border cursor-pointer transition-[flex,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    isExpanded
+                      ? "border-sky-400/60 shadow-[0_25px_70px_rgba(14,165,233,0.28)]"
+                      : "border-white/15 hover:border-white/35"
+                  }`}
+                >
+                  <OptimizedImage
+                    src={a.img}
+                    alt={a.nom}
+                    className={`absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ${
+                      isExpanded ? "scale-105" : "scale-100 grayscale-[30%]"
+                    }`}
+                    objectPosition={a.objectPosition}
+                  />
+                  <div
+                    className={`absolute inset-0 transition-opacity duration-500 ${
+                      isExpanded
+                        ? "bg-linear-to-t from-[#030d18] via-[#030d18]/40 to-transparent"
+                        : "bg-linear-to-t from-[#030d18]/95 via-[#030d18]/50 to-[#030d18]/25"
+                    }`}
+                  />
+
+                  {/* Numéro d'affiche en haut */}
+                  <div className="absolute top-5 left-5 right-5 flex items-center justify-between z-10">
+                    <span
+                      className={`h-9 w-9 rounded-full flex items-center justify-center font-display text-xs font-black backdrop-blur-md border transition-colors ${
+                        isExpanded
+                          ? "bg-sky-500 text-white border-sky-300"
+                          : "bg-black/40 text-white/75 border-white/20"
+                      }`}
+                    >
+                      0{idx + 1}
+                    </span>
+                    {isExpanded && (
+                      <span className="px-3.5 py-1 rounded-full bg-[#04111f]/80 backdrop-blur-md border border-sky-400/40 text-[10px] font-black uppercase tracking-widest text-sky-300">
+                        {a.role}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Contenu bas : vertical condensé si fermé, panoramique riche si ouvert */}
+                  {isExpanded ? (
+                    <div className="absolute bottom-0 left-0 right-0 p-7 z-10">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-300 mb-1.5">
+                        <MapPin size={13} className="text-sky-400" />
+                        <span>{a.origine}</span>
+                      </div>
+                      <h3 className="font-display text-3xl xl:text-4xl font-black text-white tracking-tight">
+                        {a.nom}
+                      </h3>
+                      <p className="mt-2.5 text-sm text-white/85 font-serif leading-relaxed line-clamp-3 max-w-xl">
+                        {a.desc}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedArtist(a);
+                        }}
+                        className="mt-5 inline-flex items-center gap-2 rounded-full bg-sky-500 hover:bg-sky-400 px-5 py-2.5 text-xs font-black uppercase tracking-widest text-white shadow-lg transition-all cursor-pointer"
+                      >
+                        <span>{t("festival.readMore")}</span>
+                        <ArrowRight size={14} />
+                      </button>
+                    </div>
                   ) : (
-                    <div className="absolute inset-0 flex items-center justify-center font-display text-6xl text-primary/20">
-                      {a.nom.charAt(0)}
+                    <div className="absolute bottom-6 left-0 right-0 flex flex-col items-center z-10 px-2">
+                      <span
+                        className="font-display text-lg font-black uppercase tracking-widest text-white/90 whitespace-nowrap"
+                        style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+                      >
+                        {a.nom}
+                      </span>
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/90 via-transparent to-transparent" />
-                  <div className="absolute bottom-4 left-4 right-4 text-white">
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-sky-300 block">
-                      {a.role}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* MOBILE & TABLETTE : Sélecteur d'avatars tactile + Grande Carte Spotlight */}
+          <div className="lg:hidden space-y-5">
+            <div className="flex items-center gap-2.5 overflow-x-auto pb-2 scrollbar-none">
+              {artistes.map((a, idx) => {
+                const active = activeArtistIdx === idx;
+                return (
+                  <button
+                    key={a.nom}
+                    type="button"
+                    onClick={() => setActiveArtistIdx(idx)}
+                    className={`flex items-center gap-2.5 pr-4 pl-1.5 py-1.5 rounded-full border shrink-0 transition-all cursor-pointer ${
+                      active
+                        ? "bg-sky-500 border-sky-300 text-white shadow-lg shadow-sky-500/25"
+                        : "bg-white/6 border-white/15 text-white/75"
+                    }`}
+                  >
+                    <img
+                      src={a.img}
+                      alt={a.nom}
+                      className="h-8 w-8 rounded-full object-cover object-top"
+                    />
+                    <span className="text-xs font-bold whitespace-nowrap">{a.nom}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.article
+                key={artistes[activeArtistIdx].nom}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -15 }}
+                transition={{ duration: 0.35 }}
+                onClick={() => setSelectedArtist(artistes[activeArtistIdx])}
+                className="rounded-3xl overflow-hidden border border-sky-400/40 bg-[#071c33] shadow-2xl cursor-pointer"
+              >
+                <div className="relative aspect-4/5 sm:aspect-16/10">
+                  <OptimizedImage
+                    src={artistes[activeArtistIdx].img}
+                    alt={artistes[activeArtistIdx].nom}
+                    className="w-full h-full object-cover"
+                    objectPosition={artistes[activeArtistIdx].objectPosition}
+                  />
+                  <div className="absolute inset-0 bg-linear-to-t from-[#071c33] via-[#071c33]/25 to-transparent" />
+                  <div className="absolute bottom-4 left-5 right-5">
+                    <span className="inline-block px-3 py-1 rounded-full bg-sky-500 text-white text-[10px] font-black uppercase tracking-widest mb-2">
+                      {artistes[activeArtistIdx].role}
                     </span>
-                    <h3 className="font-display text-xl font-bold leading-tight mt-0.5">{a.nom}</h3>
-                    <p className="text-xs text-white/75 mt-1 flex items-center gap-1">
-                      <MapPin size={11} className="text-sky-400 shrink-0" />
-                      {a.origine}
+                    <h3 className="font-display text-3xl font-black text-white">
+                      {artistes[activeArtistIdx].nom}
+                    </h3>
+                    <p className="text-xs text-sky-200 flex items-center gap-1 mt-1">
+                      <MapPin size={12} /> {artistes[activeArtistIdx].origine}
                     </p>
                   </div>
                 </div>
-
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <p className="text-xs sm:text-sm text-muted-foreground font-serif leading-relaxed line-clamp-3">
-                    {a.desc}
+                <div className="p-5 sm:p-6">
+                  <p className="text-sm text-white/85 font-serif leading-relaxed line-clamp-4">
+                    {artistes[activeArtistIdx].desc}
                   </p>
-                  <div className="mt-4 pt-3 border-t border-border/60 w-full text-xs font-bold uppercase tracking-wider text-primary flex items-center justify-between">
+                  <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-black uppercase tracking-widest text-sky-300">
                     <span>{t("festival.readMore")}</span>
-                    <ChevronRight
-                      size={14}
-                      className="group-hover:translate-x-1 transition-transform"
-                    />
+                    <ArrowRight size={15} />
                   </div>
                 </div>
               </motion.article>
-            ))}
+            </AnimatePresence>
           </div>
         </div>
       </section>
 
-      {/* ──────────────────── GALERIE & ARCHIVES PHOTO ──────────────────── */}
-      <section className="relative border-b border-border bg-muted/15 overflow-hidden">
-        <div className="container-page py-24 relative z-10">
+      {/* ──────────────────── GALERIE : BENTO ICONIQUE + DOUBLE PELLICULE EN SENS CONTRAIRE ──────────────────── */}
+      <section className="relative border-b border-border bg-background overflow-hidden py-24 md:py-28">
+        <div className="container-page relative z-10 mb-14">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8 }}
-            className="text-center mb-16"
+            className="flex flex-col md:flex-row md:items-end justify-between gap-6"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-sm mb-6">
-              <Palette size={14} className="text-primary" />
-              <span className="text-xs uppercase tracking-[0.4em] text-primary font-bold">
-                {t("festival.visualMemories")}
-              </span>
+            <div>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-sm mb-5">
+                <Palette size={14} className="text-primary" />
+                <span className="text-xs uppercase tracking-[0.35em] text-primary font-bold">
+                  {t("festival.visualMemories")}
+                </span>
+              </div>
+              <h2 className="luxury-text text-4xl sm:text-5xl lg:text-6xl font-black text-foreground uppercase tracking-tighter mb-2">
+                {t("festival.imageGallery")}
+              </h2>
+              <p className="text-base sm:text-lg text-muted-foreground font-serif">
+                {t("festival.gallerySubtitle")} — Cliquez sur n&apos;importe quel cliché pour
+                l&apos;explorer en plein écran.
+              </p>
             </div>
-            <h2 className="luxury-text text-4xl md:text-5xl lg:text-6xl font-black text-foreground uppercase tracking-tighter mb-4">
-              {t("festival.imageGallery")}
-            </h2>
-            <p className="text-lg text-muted-foreground font-serif max-w-2xl mx-auto">
-              {t("festival.gallerySubtitle")}
-            </p>
+            <button
+              type="button"
+              onClick={() => openLightbox(0)}
+              className="inline-flex items-center gap-2 rounded-full bg-primary text-white px-6 py-3 text-xs font-black uppercase tracking-widest hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 self-start md:self-auto cursor-pointer"
+            >
+              <Sparkles size={14} />
+              <span>Ouvrir le Diaporama ({galleryImages.length} photos)</span>
+            </button>
           </motion.div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-55">
-            {galleryImages.map((img, idx) => (
+          {/* Mosaïque Bento des 4 Clichés Phares */}
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-4 gap-4 md:h-[440px]">
+            {galleryImages.slice(0, 4).map((img, idx) => (
               <motion.div
-                key={img.id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.5, delay: idx * 0.05 }}
+                key={`bento-${img.id}`}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.55, delay: idx * 0.08 }}
                 onClick={() => openLightbox(idx)}
-                className={`rounded-3xl overflow-hidden border border-border relative group cursor-pointer ${img.span || ""}`}
+                className={`group relative rounded-3xl overflow-hidden border border-border cursor-pointer shadow-lg ${
+                  idx === 0
+                    ? "md:col-span-2 md:row-span-2 min-h-72"
+                    : idx === 1
+                      ? "md:col-span-2 min-h-52"
+                      : "md:col-span-1 min-h-52"
+                }`}
               >
                 <OptimizedImage
                   src={img.src}
                   alt={img.alt}
-                  className="absolute inset-0 w-full h-full transition duration-700 group-hover:scale-110"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
                   objectPosition={img.objectPosition}
-                  objectFit="cover"
                 />
-                <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-6">
-                  <div className="transform translate-y-4 group-hover:translate-y-0 transition duration-300">
-                    <span className="text-white font-medium text-sm">{img.alt}</span>
-                  </div>
-                </div>
-                <div className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
-                  <Zap size={16} className="text-white" />
+                <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/85 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
+                  <span className="text-xs sm:text-sm font-bold text-white line-clamp-2">
+                    {img.alt}
+                  </span>
+                  <span className="h-9 w-9 rounded-full bg-sky-500/90 text-white flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                    <Zap size={15} />
+                  </span>
                 </div>
               </motion.div>
             ))}
           </div>
         </div>
+
+        {/* Double Pellicule Cinéma en Mouvement Contraire */}
+        <div className="space-y-4">
+          {/* Ruban 1 : glissement vers la gauche */}
+          <div className="relative overflow-hidden">
+            <div className="flex gap-4 w-max animate-[marquee_48s_linear_infinite] hover:[animation-play-state:paused]">
+              {[...galleryImages.slice(4, 17), ...galleryImages.slice(4, 17)].map((img, i) => (
+                <button
+                  key={`row1-${i}-${img.id}`}
+                  type="button"
+                  onClick={() => openLightbox(4 + (i % 13))}
+                  className="group relative h-44 sm:h-52 w-68 sm:w-80 rounded-2xl overflow-hidden border border-border shrink-0 cursor-pointer shadow-md"
+                >
+                  <img
+                    src={img.src}
+                    alt={img.alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3.5">
+                    <span className="text-xs font-bold text-white line-clamp-1">{img.alt}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Ruban 2 : glissement en sens inverse (vers la droite) */}
+          <div className="relative overflow-hidden">
+            <div className="flex gap-4 w-max animate-[marquee_52s_linear_infinite_reverse] hover:[animation-play-state:paused]">
+              {[...galleryImages.slice(17), ...galleryImages.slice(17)].map((img, i) => {
+                const sliceLen = Math.max(1, galleryImages.length - 17);
+                return (
+                  <button
+                    key={`row2-${i}-${img.id}`}
+                    type="button"
+                    onClick={() => openLightbox(17 + (i % sliceLen))}
+                    className="group relative h-44 sm:h-52 w-68 sm:w-80 rounded-2xl overflow-hidden border border-border shrink-0 cursor-pointer shadow-md"
+                  >
+                    <img
+                      src={img.src}
+                      alt={img.alt}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3.5">
+                      <span className="text-xs font-bold text-white line-clamp-1">{img.alt}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* ──────────────────── ARCHIVES VIDÉO ──────────────────── */}
-      <section className="relative border-b border-border bg-background overflow-hidden">
-        <div className="container-page py-24 relative z-10">
+      {/* ──────────────────── ARCHIVES VIDÉO : LA CINÉMATHÈQUE DU FLEUVE ──────────────────── */}
+      <section className="relative border-b border-border bg-[#04111f] text-white overflow-hidden">
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[42rem] h-[24rem] bg-sky-500/15 rounded-full blur-[150px] pointer-events-none" />
+
+        <div className="container-page py-24 md:py-28 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8 }}
-            className="mb-16"
+            className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12"
           >
-            <div className="rounded-3xl overflow-hidden border border-border shadow-2xl aspect-21/9 relative group">
-              <img
-                src="/gal19.webp"
-                alt="Foule au festival"
-                className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-8">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/30 bg-white/10 backdrop-blur-sm mb-4">
-                  <Play size={14} className="text-white" />
-                  <span className="text-xs uppercase tracking-wider text-white font-bold">
-                    {t("festival.liveArchives")}
-                  </span>
-                </div>
-                <h2 className="font-display text-3xl md:text-4xl font-bold text-white uppercase tracking-tight">
-                  {t("festival.mediaArchives")}
-                </h2>
-                <p className="text-white/80 mt-2 font-serif">
-                  {t("festival.mediaArchivesSubtitle")}
-                </p>
+            <div>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-sky-400/35 bg-sky-500/15 backdrop-blur-sm mb-5">
+                <Play size={14} className="text-sky-300" fill="currentColor" />
+                <span className="text-xs uppercase tracking-[0.35em] text-sky-300 font-bold">
+                  {t("festival.liveArchives")}
+                </span>
               </div>
+              <h2 className="luxury-text text-4xl sm:text-5xl lg:text-6xl font-black text-white uppercase tracking-tighter mb-2">
+                {t("festival.mediaArchives")}
+              </h2>
+              <p className="text-base sm:text-lg text-white/75 font-serif">
+                {t("festival.mediaArchivesSubtitle")} — Sélectionnez une archive dans la salle de
+                projection.
+              </p>
             </div>
+            <span className="text-xs font-black uppercase tracking-[0.25em] text-sky-300">
+              Vidéo {String(activeVideoIdx + 1).padStart(2, "0")} /{" "}
+              {String(videos.length).padStart(2, "0")}
+            </span>
           </motion.div>
 
-          <div className="grid gap-6 sm:grid-cols-2">
-            {videos.map((v, idx) => (
-              <motion.div
-                key={v.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.5, delay: idx * 0.1 }}
-                className="group rounded-3xl overflow-hidden border border-border bg-card hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
-              >
-                <div className="aspect-video bg-black/40 relative overflow-hidden">
-                  <iframe
-                    className="absolute inset-0 w-full h-full"
-                    src={`https://www.youtube-nocookie.com/embed/${v.id}`}
-                    srcDoc={`<style>*{padding:0;margin:0;overflow:hidden}html,body{height:100%}img,span{position:absolute;width:100%;top:0;bottom:0;margin:auto}span{height:1.5em;text-align:center;font:48px/1.5 sans-serif;color:white;text-shadow:0 0 0.5em black}</style><a href=https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1><img src=https://img.youtube.com/vi/${v.id}/hqdefault.jpg alt='${v.title}' width='480' height='360'><span>▶</span></a>`}
-                    title={v.title}
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none">
-                    <div className="w-16 h-16 rounded-full bg-primary/90 flex items-center justify-center scale-75 group-hover:scale-100 transition-transform duration-300">
-                      <Play size={24} className="text-white ml-1" fill="currentColor" />
-                    </div>
-                  </div>
+          {/* Grand Écran Cinéma (8 cols) + Playlist Interactive (4 cols) */}
+          <div className="grid lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-8 rounded-3xl overflow-hidden border border-sky-400/35 bg-black shadow-[0_25px_80px_rgba(14,165,233,0.22)] flex flex-col">
+              <div className="aspect-video w-full relative bg-black">
+                <iframe
+                  key={videos[activeVideoIdx].id}
+                  className="absolute inset-0 w-full h-full"
+                  src={`https://www.youtube-nocookie.com/embed/${videos[activeVideoIdx].id}?rel=0&modestbranding=1`}
+                  title={videos[activeVideoIdx].title}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+              <div className="p-5 sm:p-6 bg-[#071c33] border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-[0.24em] text-sky-300 block mb-1">
+                    En projection · Archive Officielle
+                  </span>
+                  <h3 className="font-display text-lg sm:text-xl font-bold text-white">
+                    {videos[activeVideoIdx].title}
+                  </h3>
                 </div>
-                <div className="p-6">
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                      <Play size={16} className="text-primary" />
-                    </div>
-                    <div>
-                      <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors">
-                        {v.title}
-                      </h3>
-                      <p className="text-xs text-muted-foreground mt-1 uppercase tracking-wider">
-                        {t("festival.videoArchive")}
-                      </p>
-                    </div>
-                  </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveVideoIdx((prev) => (prev - 1 + videos.length) % videos.length)
+                    }
+                    aria-label="Vidéo précédente"
+                    className="h-10 w-10 rounded-full bg-white/10 hover:bg-sky-500 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveVideoIdx((prev) => (prev + 1) % videos.length)}
+                    aria-label="Vidéo suivante"
+                    className="h-10 w-10 rounded-full bg-white/10 hover:bg-sky-500 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronRight size={18} />
+                  </button>
                 </div>
-              </motion.div>
-            ))}
+              </div>
+            </div>
+
+            {/* Playlist Latérale Défilante */}
+            <div className="lg:col-span-4 rounded-3xl border border-white/15 bg-[#071c33]/80 backdrop-blur-xl p-4 flex flex-col max-h-[500px]">
+              <div className="px-2 pb-3 mb-3 border-b border-white/10 flex items-center justify-between">
+                <span className="text-xs font-black uppercase tracking-[0.22em] text-sky-300">
+                  Playlist du Festival
+                </span>
+                <span className="text-[11px] text-white/60 font-semibold">
+                  {videos.length} vidéos
+                </span>
+              </div>
+
+              <div className="space-y-2.5 overflow-y-auto pr-1 flex-1">
+                {videos.map((v, idx) => {
+                  const isPlaying = idx === activeVideoIdx;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => setActiveVideoIdx(idx)}
+                      className={`w-full flex items-center gap-3.5 p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                        isPlaying
+                          ? "bg-sky-500/20 border-sky-400 shadow-md"
+                          : "bg-white/[0.04] hover:bg-white/10 border-white/8"
+                      }`}
+                    >
+                      <div className="relative w-24 aspect-video rounded-xl overflow-hidden shrink-0 bg-black">
+                        <img
+                          src={`https://img.youtube.com/vi/${v.id}/mqdefault.jpg`}
+                          alt={v.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-black/35 flex items-center justify-center">
+                          <div
+                            className={`h-7 w-7 rounded-full flex items-center justify-center ${
+                              isPlaying ? "bg-sky-500 text-white" : "bg-black/60 text-white/90"
+                            }`}
+                          >
+                            <Play size={12} fill="currentColor" />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span
+                          className={`text-[10px] font-black uppercase tracking-wider block ${
+                            isPlaying ? "text-sky-300" : "text-white/50"
+                          }`}
+                        >
+                          {isPlaying
+                            ? "● En lecture"
+                            : `Archive 0${idx + 1}`.replace("010", "10").replace("011", "11")}
+                        </span>
+                        <p className="text-xs sm:text-sm font-bold text-white line-clamp-2 mt-0.5">
+                          {v.title}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       </section>
