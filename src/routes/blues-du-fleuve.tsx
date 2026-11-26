@@ -1414,117 +1414,137 @@ function BluesDuFleuve() {
         </div>
       </section>
 
-      {/* ──────────────────── MOT DU PRODUCTEUR (STYLE ÉDITORIAL BLEU FLEUVE & BLANC) ──────────────────── */}
-      <section className="relative border-b border-border bg-background overflow-hidden">
+      {/* ──────────────────── MOT DU PRODUCTEUR EXÉCUTIF (STYLE MAGAZINE ÉDITORIAL BLEU FLEUVE) ──────────────────── */}
+      <section className="relative border-b border-border bg-background overflow-clip">
         <div className="container-page py-20 md:py-28 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8 }}
-            className="max-w-6xl mx-auto rounded-3xl border border-border bg-card shadow-2xl overflow-hidden relative"
+            className="max-w-6xl mx-auto"
           >
-            {/* Ligne supérieure Bleu Fleuve */}
-            <div className="h-1.5 w-full bg-linear-to-r from-primary via-sky-500 to-cyan-400" />
+            <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              {/* LEFT / TOP (5 cols) — Portrait Officiel Sticky d'Oumar WADE */}
+              <div className="lg:col-span-5 lg:sticky lg:top-28 rounded-3xl border border-border bg-[#04111f] shadow-2xl overflow-hidden relative">
+                <div className="h-1.5 w-full bg-linear-to-r from-primary via-sky-500 to-cyan-400" />
+                <div className="p-6 sm:p-8 relative overflow-hidden">
+                  <div className="absolute -top-20 -left-20 w-72 h-72 bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
+                  <div className="absolute -bottom-20 -right-20 w-72 h-72 bg-primary/25 rounded-full blur-3xl pointer-events-none" />
 
-            <div className="grid lg:grid-cols-12 items-stretch">
-              {/* LEFT / TOP (5 cols) — Portrait Éditorial d'Oumar Wade */}
-              <div className="lg:col-span-5 relative bg-[#04111f] flex flex-col justify-between p-6 sm:p-8 lg:p-10 overflow-hidden">
-                <div className="absolute -top-20 -left-20 w-72 h-72 bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute -bottom-20 -right-20 w-72 h-72 bg-primary/25 rounded-full blur-3xl pointer-events-none" />
-
-                <div className="relative z-10 flex items-center justify-between gap-2 mb-6">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-300 text-[10px] font-extrabold uppercase tracking-[0.2em]">
-                    <Award size={13} className="text-sky-400" />
-                    <span>{t("festival.producerWord")}</span>
+                  <div className="relative z-10 flex items-center justify-between gap-2 mb-6">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-300 text-[10px] font-extrabold uppercase tracking-[0.2em]">
+                      <Award size={13} className="text-sky-400" />
+                      <span>{t("festival.producerWord")}</span>
+                    </div>
+                    <span className="text-[11px] font-display font-bold text-white/70 uppercase tracking-widest">
+                      18ème Édition
+                    </span>
                   </div>
-                  <span className="text-[11px] font-display font-bold text-white/60 uppercase tracking-widest">
-                    18ème Édition
-                  </span>
-                </div>
 
-                <div className="relative z-10 my-auto">
-                  <div className="relative aspect-4/5 w-full max-w-sm mx-auto rounded-2xl overflow-hidden border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.6)] group">
-                    <img
-                      src="/oumar-wade.webp"
-                      alt="Oumar Wade — Producteur Exécutif du Festival Blues du Fleuve"
-                      className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-linear-to-t from-[#04111f] via-[#04111f]/20 to-transparent" />
+                  <div className="relative z-10">
+                    <div className="relative aspect-3/4 w-full max-w-sm mx-auto rounded-2xl overflow-hidden border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.6)] group">
+                      <img
+                        src="/oumar-wade-2026.webp"
+                        alt="Oumar WADE — Producteur Exécutif du Festival Les Blues du Fleuve"
+                        className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-linear-to-t from-[#04111f] via-[#04111f]/15 to-transparent" />
 
-                    <div className="absolute bottom-0 left-0 right-0 p-5">
-                      <p className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-sky-300 mb-1">
-                        {t("festival.executiveProducer")}
-                      </p>
-                      <h3 className="font-display text-2xl font-black text-white tracking-tight">
-                        M. Oumar Wade
-                      </h3>
-                      <p className="text-xs text-white/75 font-serif mt-0.5">
-                        Festival International Les Blues du Fleuve · Podor
-                      </p>
+                      <div className="absolute bottom-0 left-0 right-0 p-5">
+                        <p className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-sky-300 mb-1">
+                          {t("festival.executiveProducer")}
+                        </p>
+                        <h3 className="font-display text-2xl sm:text-3xl font-black text-white tracking-tight">
+                          Oumar WADE
+                        </h3>
+                        <p className="text-xs text-white/80 font-serif mt-0.5">
+                          Festival International Les Blues du Fleuve
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="relative z-10 mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-[11px] text-white/70 font-semibold uppercase tracking-wider">
-                  <span>Culture &amp; Paix</span>
-                  <span className="text-sky-400">•</span>
-                  <span>Podor &amp; Ndioum</span>
-                  <span className="text-sky-400">•</span>
-                  <span>Fouta Toro</span>
+                  <div className="relative z-10 mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-[11px] text-white/70 font-semibold uppercase tracking-wider">
+                    <span>Culture &amp; Patrimoine</span>
+                    <span className="text-sky-400">•</span>
+                    <span>Podor &amp; Ndioum</span>
+                    <span className="text-sky-400">•</span>
+                    <span>Fouta Toro</span>
+                  </div>
                 </div>
               </div>
 
-              {/* RIGHT (7 cols) — La Lettre du Producteur & Citation "YOO WUL WELA !" */}
-              <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-between bg-card">
-                <div>
-                  <div className="mb-8">
-                    <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-primary mb-2">
-                      Tribune Officielle · Édition 2026
-                    </p>
-                    <h2 className="luxury-text text-3xl sm:text-4xl lg:text-5xl font-black text-foreground uppercase tracking-tighter leading-tight">
-                      {t("festival.producerTitle")} <span className="text-primary">Oumar Wade</span>
-                    </h2>
-                    <div className="h-1 w-20 rounded-full bg-primary mt-4" />
-                  </div>
-
-                  <div className="space-y-5 font-serif text-base sm:text-lg leading-relaxed">
-                    <p className="text-foreground font-medium border-l-4 border-primary pl-4 sm:pl-5 py-1 bg-primary/[0.04] rounded-r-xl">
-                      {t("festival.producerMsg1")}
-                    </p>
-                    <p className="text-muted-foreground">{t("festival.producerMsg2")}</p>
-                    <p className="text-muted-foreground">{t("festival.producerMsg3")}</p>
-                  </div>
-                </div>
-
-                {/* Signature Quote Card — "YOO WUL WELA !" */}
-                <div className="mt-8 relative rounded-2xl overflow-hidden border border-primary/25 bg-[#04111f] p-6 sm:p-8 text-white shadow-xl">
-                  <div className="absolute -right-10 -top-10 w-40 h-40 bg-sky-500/15 rounded-full blur-2xl pointer-events-none" />
-                  <div className="absolute top-3 right-6 text-7xl text-sky-400/15 font-serif leading-none select-none pointer-events-none">
-                    &rdquo;
-                  </div>
-
-                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-                    <div>
-                      <p className="font-serif italic text-base sm:text-lg text-white/90 mb-2">
-                        « {t("festival.producerQuote")} »
+              {/* RIGHT (7 cols) — Tribune Intégrale du Producteur Exécutif */}
+              <div className="lg:col-span-7 rounded-3xl border border-border bg-card shadow-xl overflow-hidden">
+                <div className="h-1.5 w-full bg-linear-to-r from-primary via-sky-500 to-cyan-400" />
+                <div className="p-6 sm:p-10 lg:p-12 flex flex-col justify-between">
+                  <div>
+                    <div className="mb-8">
+                      <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-primary mb-2">
+                        Tribune Officielle · 18ème Édition
                       </p>
-                      <p className="font-display text-2xl sm:text-3xl md:text-4xl font-black tracking-[0.15em] uppercase text-sky-300">
-                        YOO WUL WELA !
+                      <h2 className="luxury-text text-3xl sm:text-4xl lg:text-5xl font-black text-foreground uppercase tracking-tighter leading-tight">
+                        {t("festival.producerTitle")}
+                      </h2>
+                      <p className="font-display text-lg sm:text-xl font-bold text-primary mt-2">
+                        Oumar WADE
                       </p>
+                      <div className="h-1 w-20 rounded-full bg-primary mt-4" />
                     </div>
 
-                    <div className="flex items-center gap-3 pt-4 sm:pt-0 border-t sm:border-t-0 border-white/15 shrink-0">
-                      <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300">
-                        <Award size={18} />
+                    <div className="space-y-5 font-serif text-base sm:text-lg leading-relaxed text-muted-foreground">
+                      <p className="text-foreground font-medium border-l-4 border-primary pl-4 sm:pl-5 py-2 bg-primary/[0.04] rounded-r-xl">
+                        {t("festival.producerMsg1")}
+                      </p>
+                      <p>{t("festival.producerMsg2")}</p>
+                      <p>{t("festival.producerMsg3")}</p>
+                      <p>{t("festival.producerMsg4")}</p>
+                      <p className="text-foreground/90 font-medium">{t("festival.producerMsg5")}</p>
+
+                      {/* Encadré spécial : Ndioum & Hommage à Birom Diop dit Baye Fall */}
+                      <div className="my-6 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 sm:p-6 space-y-4">
+                        <div className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.25em] text-primary">
+                          <Heart size={13} className="text-primary" />
+                          <span>Ndioum &amp; Hommage à Birom Diop dit Baye Fall</span>
+                        </div>
+                        <p className="text-foreground/90">{t("festival.producerMsg6")}</p>
+                        <p className="text-foreground/90">{t("festival.producerMsg7")}</p>
+                        <p className="italic text-foreground">{t("festival.producerMsg8")}</p>
                       </div>
+
+                      <p>{t("festival.producerMsg9")}</p>
+                      <p>{t("festival.producerMsg10")}</p>
+                      <p className="text-foreground font-semibold">{t("festival.producerMsg11")}</p>
+                    </div>
+                  </div>
+
+                  {/* Carte de Signature Officielle */}
+                  <div className="mt-10 relative rounded-2xl overflow-hidden border border-primary/25 bg-[#04111f] p-6 sm:p-8 text-white shadow-xl">
+                    <div className="absolute -right-10 -top-10 w-40 h-40 bg-sky-500/15 rounded-full blur-2xl pointer-events-none" />
+                    <div className="absolute top-3 right-6 text-7xl text-sky-400/15 font-serif leading-none select-none pointer-events-none">
+                      &rdquo;
+                    </div>
+
+                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
                       <div>
-                        <p className="font-display font-bold text-sm text-white leading-tight">
-                          Oumar Wade
+                        <p className="font-display text-xl sm:text-2xl md:text-3xl font-black tracking-wide text-sky-300 leading-snug">
+                          {t("festival.producerQuote")}
                         </p>
-                        <p className="text-[10px] uppercase tracking-widest text-sky-300 font-bold">
-                          {t("festival.executiveProducer")}
-                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3 pt-4 sm:pt-0 border-t sm:border-t-0 border-white/15 shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300">
+                          <Award size={18} />
+                        </div>
+                        <div>
+                          <p className="text-[10px] uppercase tracking-widest text-sky-300 font-bold">
+                            {t("festival.executiveProducer")}
+                          </p>
+                          <p className="font-display font-black text-base text-white leading-tight mt-0.5">
+                            Oumar WADE
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
