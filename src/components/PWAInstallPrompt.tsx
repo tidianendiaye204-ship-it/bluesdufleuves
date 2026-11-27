@@ -10,8 +10,8 @@ interface BeforeInstallPromptEvent extends Event {
 export function PWAInstallPrompt() {
   const [showPrompt, setShowPrompt] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-
   const [isIOS, setIsIOS] = useState(false);
+  const [showIOSHelp, setShowIOSHelp] = useState(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -23,20 +23,20 @@ export function PWAInstallPrompt() {
   }, []);
 
   useEffect(() => {
-    // Si l'application est déjà installée (ouverte en mode standalone), on ne fait rien
     if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
       return;
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     if ((window.navigator as any).standalone === true) {
-      return; // iOS standalone check
+      return;
+    }
+    if (sessionStorage.getItem("pwa-prompt-dismissed") === "1") {
+      return;
     }
 
-    // Listen for PWA install event
     const handleBeforeInstallPrompt = (e: Event) => {
       setDeferredPrompt(e as BeforeInstallPromptEvent);
-      // Show the prompt after a short delay so it doesn't attack the user immediately
-      setTimeout(() => setShowPrompt(true), 3000);
+      setTimeout(() => setShowPrompt(true), 4000);
     };
 
     window.addEventListener(
@@ -44,12 +44,11 @@ export function PWAInstallPrompt() {
       handleBeforeInstallPrompt,
     );
 
-    // Si on est sur iOS, beforeinstallprompt n'existe pas, on l'affiche quand même au bout d'un moment
     let fallbackTimer: NodeJS.Timeout;
     if (isIOS) {
       fallbackTimer = setTimeout(() => {
         setShowPrompt(true);
-      }, 5000);
+      }, 6000);
     }
 
     return () => {
@@ -61,17 +60,19 @@ export function PWAInstallPrompt() {
     };
   }, [deferredPrompt, isIOS]);
 
+  const dismissPrompt = () => {
+    sessionStorage.setItem("pwa-prompt-dismissed", "1");
+    setShowPrompt(false);
+  };
+
   const handleInstallClick = async () => {
     if (isIOS && !deferredPrompt) {
-      alert(
-        "Pour installer sur iPhone/iPad : appuyez sur l'icône 'Partager' (le carré avec une flèche) en bas de l'écran, puis sélectionnez 'Sur l'écran d'accueil'.",
-      );
+      setShowIOSHelp((prev) => !prev);
       return;
     }
 
     if (!deferredPrompt) {
-      alert("L'application est déjà installée ou votre navigateur ne la supporte pas.");
-      setShowPrompt(false);
+      dismissPrompt();
       return;
     }
 
@@ -92,51 +93,53 @@ export function PWAInstallPrompt() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 50, scale: 0.95 }}
           transition={{ type: "spring", damping: 20, stiffness: 100 }}
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-100 w-[90%] max-w-sm"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-90 w-[90%] max-w-sm"
         >
-          {/* Animated glow background */}
-          <div className="absolute -inset-1 bg-linear-to-r from-amber-400 via-primary to-sky-500 rounded-3xl blur opacity-30 animate-pulse"></div>
+          <div className="absolute -inset-1 bg-linear-to-r from-sky-400 via-primary to-cyan-400 rounded-3xl blur opacity-25 animate-pulse" />
 
-          <div className="relative flex items-center gap-4 p-4 rounded-3xl bg-black/80 backdrop-blur-xl border border-white/10 shadow-2xl overflow-hidden group">
-            {/* Hover shine effect */}
-            <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+          <div className="relative flex flex-col gap-3 p-4 rounded-3xl bg-[#04111f]/95 backdrop-blur-xl border border-sky-400/30 shadow-2xl overflow-hidden group">
+            <div className="flex items-center gap-3.5">
+              <div className="relative flex items-center justify-center w-11 h-11 rounded-2xl bg-sky-500/15 shrink-0 border border-sky-400/30">
+                <Smartphone className="text-sky-400" size={22} />
+                <motion.div
+                  animate={{ y: [0, -3, 0] }}
+                  transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+                  className="absolute -top-1 -right-1 w-4 h-4 bg-sky-400 rounded-full flex items-center justify-center border-2 border-[#04111f]"
+                >
+                  <Download size={8} className="text-[#04111f]" />
+                </motion.div>
+              </div>
 
-            {/* Phone Icon */}
-            <div className="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-linear-to-br from-primary/20 to-primary/5 shrink-0 border border-primary/20">
-              <Smartphone className="text-primary" size={24} />
-              <motion.div
-                animate={{ y: [0, -4, 0] }}
-                transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-                className="absolute -top-1 -right-1 w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center border-2 border-black"
-              >
-                <Download size={8} className="text-black" />
-              </motion.div>
+              <div className="flex-1 min-w-0">
+                <h4 className="text-white font-bold text-sm">Installer The Village</h4>
+                <p className="text-white/65 text-xs mt-0.5 font-serif leading-tight">
+                  Accès rapide depuis votre écran d&apos;accueil.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  onClick={handleInstallClick}
+                  className="bg-sky-500 hover:bg-sky-400 text-white text-xs font-black uppercase tracking-wider px-3.5 py-2 rounded-xl transition-all shadow-lg shadow-sky-500/25 active:scale-95 cursor-pointer"
+                >
+                  Obtenir
+                </button>
+                <button
+                  onClick={dismissPrompt}
+                  className="w-8 h-8 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/15 text-white/60 hover:text-white transition-colors cursor-pointer"
+                  aria-label="Fermer"
+                >
+                  <X size={14} />
+                </button>
+              </div>
             </div>
 
-            {/* Text */}
-            <div className="flex-1">
-              <h4 className="text-white font-bold text-sm">Installer l'Application</h4>
-              <p className="text-white/60 text-xs mt-0.5 font-serif leading-tight">
-                Vivez le festival depuis votre écran d'accueil.
+            {showIOSHelp && (
+              <p className="text-xs text-sky-200 bg-white/5 border border-white/10 rounded-xl p-2.5 leading-relaxed">
+                Sur iPhone/iPad : appuyez sur le bouton <strong>Partager</strong> en bas de Safari,
+                puis choisissez <strong>« Sur l&apos;écran d&apos;accueil »</strong>.
               </p>
-            </div>
-
-            {/* Buttons */}
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={handleInstallClick}
-                className="relative overflow-hidden bg-linear-to-r from-amber-500 to-primary hover:from-amber-400 hover:to-primary/80 text-white text-xs font-black uppercase tracking-wider px-4 py-2 rounded-xl transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] hover:shadow-[0_0_25px_rgba(245,158,11,0.5)] active:scale-95"
-              >
-                <span className="relative z-10 flex items-center gap-1">Obtenir</span>
-              </button>
-              <button
-                onClick={() => setShowPrompt(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 text-white/50 hover:text-white transition-colors"
-                aria-label="Fermer"
-              >
-                <X size={14} />
-              </button>
-            </div>
+            )}
           </div>
         </motion.div>
       )}

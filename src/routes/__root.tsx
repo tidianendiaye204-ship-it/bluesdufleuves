@@ -13,7 +13,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getDb, withRetry } from "@/lib/db";
 import { newsletter } from "@/db/schema";
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -22,14 +22,27 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { DEFAULT_SEO } from "@/lib/seo";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
-import { FloatingTicketButton } from "@/components/FloatingTicketButton";
-import { ImmersiveAudio } from "@/components/ImmersiveAudio";
-import { Chatbot } from "@/components/Chatbot";
 
-import { CustomCursor } from "@/components/CustomCursor";
-import { GlobalSearch } from "@/components/GlobalSearch";
-import { LiveAnnouncement } from "@/components/LiveAnnouncement";
+// Chargement différé des widgets flottants secondaires pour accélérer l'affichage initial mobile (3G/4G)
+const PWAInstallPrompt = lazy(() =>
+  import("@/components/PWAInstallPrompt").then((m) => ({ default: m.PWAInstallPrompt })),
+);
+const FloatingTicketButton = lazy(() =>
+  import("@/components/FloatingTicketButton").then((m) => ({ default: m.FloatingTicketButton })),
+);
+const ImmersiveAudio = lazy(() =>
+  import("@/components/ImmersiveAudio").then((m) => ({ default: m.ImmersiveAudio })),
+);
+const Chatbot = lazy(() => import("@/components/Chatbot").then((m) => ({ default: m.Chatbot })));
+const CustomCursor = lazy(() =>
+  import("@/components/CustomCursor").then((m) => ({ default: m.CustomCursor })),
+);
+const GlobalSearch = lazy(() =>
+  import("@/components/GlobalSearch").then((m) => ({ default: m.GlobalSearch })),
+);
+const LiveAnnouncement = lazy(() =>
+  import("@/components/LiveAnnouncement").then((m) => ({ default: m.LiveAnnouncement })),
+);
 
 const newsletterSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
@@ -155,7 +168,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: DEFAULT_SEO.ogImage },
-      { name: "theme-color", content: "#ffc107" },
+      { name: "theme-color", content: "#04111f" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -175,7 +188,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "manifest",
-        href: "/manifest.json?v=7",
+        href: "/manifest.json?v=8",
       },
     ],
   }),
@@ -209,37 +222,45 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const [isHydrated, setIsHydrated] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { t } = useTranslation();
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
 
   useEffect(() => {
     setIsHydrated(true);
-    // Enregistrer le service worker pour le PWA
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker
-        .register("/sw.js")
-        .then((registration) => {
-          console.log("Service Worker enregistré avec succès:", registration);
-        })
-        .catch((error) => {
-          console.error("Échec de l'enregistrement du Service Worker:", error);
-        });
+      navigator.serviceWorker.register("/sw.js").catch((error) => {
+        console.error("Échec de l'enregistrement du Service Worker:", error);
+      });
     }
   }, []);
 
-  if (!isHydrated) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center bg-background">
-        <div className="animate-pulse w-8 h-8 rounded-full border-4 border-primary border-t-transparent" />
-      </div>
-    );
-  }
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    const handleOpenSearch = () => setSearchOpen(true);
+
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("open-search", handleOpenSearch);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("open-search", handleOpenSearch);
+    };
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CustomCursor />
-      <GlobalSearch />
+      {isHydrated && (
+        <Suspense fallback={null}>
+          <CustomCursor />
+          {searchOpen && <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />}
+        </Suspense>
+      )}
       <div className="flex flex-col min-h-screen">
         {/* Skip to Content Link */}
         <a
@@ -248,13 +269,17 @@ function RootComponent() {
         >
           {t("root.skipToContent")}
         </a>
-        {!isAdminRoute && <LiveAnnouncement />}
+        {isHydrated && !isAdminRoute && (
+          <Suspense fallback={null}>
+            <LiveAnnouncement />
+          </Suspense>
+        )}
         {!isAdminRoute && <Navbar />}
         <main id="main-content" className="flex-1 flex flex-col relative overflow-hidden">
           <AnimatePresence mode="popLayout">
             <motion.div
               key={location.pathname}
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1, pointerEvents: "auto" }}
               exit={{ opacity: 0, pointerEvents: "none" }}
               transition={{ duration: 0.2, ease: "easeOut" }}
@@ -264,14 +289,14 @@ function RootComponent() {
             </motion.div>
           </AnimatePresence>
         </main>
-        {!isAdminRoute && (
-          <>
-            <Footer />
+        {!isAdminRoute && <Footer />}
+        {isHydrated && !isAdminRoute && (
+          <Suspense fallback={null}>
             <PWAInstallPrompt />
             <FloatingTicketButton />
             <ImmersiveAudio />
             <Chatbot />
-          </>
+          </Suspense>
         )}
       </div>
     </QueryClientProvider>

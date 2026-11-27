@@ -87,9 +87,9 @@ export function ImmersiveAudio() {
         <button
           onClick={togglePlay}
           aria-label={isPlaying ? "Mettre en pause" : "Jouer la musique"}
-          className={`relative w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 overflow-hidden ${
+          className={`relative w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 overflow-hidden cursor-pointer ${
             isPlaying
-              ? "bg-primary shadow-[0_0_15px_rgba(245,158,11,0.5)] text-white"
+              ? "bg-primary shadow-[0_0_18px_rgba(14,165,233,0.45)] text-white"
               : "text-primary hover:bg-primary/10"
           }`}
         >

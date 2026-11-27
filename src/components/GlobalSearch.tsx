@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
   CommandDialog,
@@ -9,95 +9,260 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { useTranslation } from "react-i18next";
+import { Ticket, Music, GraduationCap, Tv, Compass, Phone } from "lucide-react";
 
-export function GlobalSearch() {
-  const [open, setOpen] = useState(false);
+interface SearchEntry {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: "Pages" | "Billetterie & Dates" | "Artistes & Patrimoine" | "Formations & NANN-K";
+  path: string;
+  hash?: string;
+  externalUrl?: string;
+  keywords: string;
+}
+
+const SEARCH_INDEX: SearchEntry[] = [
+  // Pages principales
+  {
+    id: "page-home",
+    title: "Accueil · The Village Podor",
+    subtitle: "Centre culturel initié par Baaba Maal à Podor",
+    category: "Pages",
+    path: "/",
+    keywords: "accueil home village centre culturel podor musée fleuve sénégal",
+  },
+  {
+    id: "page-festival",
+    title: "Festival Les Blues du Fleuve (18e édition)",
+    subtitle: "04 au 06 Décembre 2026 · Podor & Ndioum",
+    category: "Pages",
+    path: "/blues-du-fleuve",
+    keywords: "festival blues du fleuve podor ndioum décembre oumar wade cheikh oumar anne galerie",
+  },
+  {
+    id: "page-billetterie",
+    title: "Billetterie Officielle & QR Code",
+    subtitle: "Tickets Sorano (27 Nov) & Pass Festival Podor/Ndioum",
+    category: "Pages",
+    path: "/billetterie",
+    keywords: "billetterie tickets pass vip réservation prix tarif qr code sorano in-tickets",
+  },
+  {
+    id: "page-formations",
+    title: "Formations Gratuites NANN-K",
+    subtitle: "Inscription en ligne aux métiers créatifs et numériques",
+    category: "Pages",
+    path: "/formations",
+    keywords: "formations gratuites inscription étudier cours certificat podor jeunes",
+  },
+  {
+    id: "page-nannk",
+    title: "Mouvement NANN-K & Piliers",
+    subtitle: "Agriculture, Pêche, Élevage, Culture & Technologies",
+    category: "Pages",
+    path: "/nann-k-media",
+    keywords: "nann-k nannk agriculture pêche élevage reboisement podor vert mouvement",
+  },
+  {
+    id: "page-tv",
+    title: "NANN-k TV · Vidéos & Concerts HD",
+    subtitle: "Émissions culturelles, lives et archives du Fouta",
+    category: "Pages",
+    path: "/nannka-tv",
+    keywords: "nannka tv vidéos youtube concerts live documentaires archives",
+  },
+  {
+    id: "page-contact",
+    title: "Contact & Localisation",
+    subtitle: "Contacter l'équipe de The Village Podor",
+    category: "Pages",
+    path: "/contact",
+    keywords: "contact téléphone email adresse carte localisation faq",
+  },
+
+  // Billetterie & Temps forts
+  {
+    id: "ticket-sorano",
+    title: "Acheter Ticket Sorano · 27 Novembre 2026 (21h00)",
+    subtitle: "En route vers les Blues du Fleuve · 10.000 FCFA / VIP 20.000 FCFA",
+    category: "Billetterie & Dates",
+    path: "/billetterie",
+    externalUrl: "https://events.in-tickets-sn.com/evenements/les-blues-du-fleuves",
+    keywords: "sorano dakar 27 novembre ticket billet acheter marva group 10000 20000 vip",
+  },
+  {
+    id: "producer-word",
+    title: "Mot du Producteur Exécutif · Oumar Wade",
+    subtitle: "Hommage à Birom Diop (Baye Fall) & étape historique à Ndioum",
+    category: "Billetterie & Dates",
+    path: "/blues-du-fleuve",
+    keywords: "oumar wade producteur exécutif mot discours ndioum birom diop baye fall marva",
+  },
+
+  // Artistes & Patrimoine
+  {
+    id: "art-baaba",
+    title: "Baaba Maal",
+    subtitle: "Fondateur de The Village & des Blues du Fleuve · Roi du Yéla",
+    category: "Artistes & Patrimoine",
+    path: "/blues-du-fleuve",
+    keywords: "baaba maal baba maal daande lenol yéla podor fondateur biographie",
+  },
+  {
+    id: "art-lineup",
+    title: "Programmation Artistique : Joe Keita, Demba Guissé, Binta Diallo, Kane Diallo",
+    subtitle: "Les voix du Sénégal, de la Mauritanie, de la Guinée et du Mali",
+    category: "Artistes & Patrimoine",
+    path: "/blues-du-fleuve",
+    keywords:
+      "joe keita jobalart demba guissé binta diallo laaly junior kane diallo welma artistes",
+  },
+  {
+    id: "patrimoine-instruments",
+    title: "Instruments Traditionnels : Xalam, Sabar & Tama",
+    subtitle: "Découvrir le patrimoine musical de la vallée du fleuve",
+    category: "Artistes & Patrimoine",
+    path: "/",
+    hash: "instruments",
+    keywords: "instruments traditionnels xalam hoddu sabar tama kora griots musique",
+  },
+
+  // Formations & Piliers NANN-K
+  {
+    id: "form-mao",
+    title: "Formation MAO, Prise de Son & Musique",
+    subtitle: "Production musicale assistée par ordinateur à The Village",
+    category: "Formations & NANN-K",
+    path: "/formations",
+    hash: "inscription",
+    keywords: "mao musique studio son mixage beatmaking enregistrement audio",
+  },
+  {
+    id: "form-cinema",
+    title: "Formation Audiovisuel, Cinéma & Montage Vidéo",
+    subtitle: "Cadrage, réalisation documentaire et post-production",
+    category: "Formations & NANN-K",
+    path: "/formations",
+    hash: "inscription",
+    keywords: "audiovisuel cinéma vidéo caméra montage réalisation film photo",
+  },
+  {
+    id: "form-design",
+    title: "Formation Design Graphique, Bureautique & Digital",
+    subtitle: "Infographie, outils numériques et gestion culturelle",
+    category: "Formations & NANN-K",
+    path: "/formations",
+    hash: "inscription",
+    keywords: "design graphique infographie informatique bureautique gestion culturelle marketing",
+  },
+  {
+    id: "nannk-pillars",
+    title: "Les 5 Piliers NANN-K : Ndemma, Awo, Ngaynaka, Nalankagal, Karalagal",
+    subtitle: "Signification du sigle pulaar et actions terrain dans le Fouta",
+    category: "Formations & NANN-K",
+    path: "/nann-k-media",
+    keywords: "ndemma awo ngaynaka nalankagal karalagal pulaar peulh signification sigle",
+  },
+];
+
+export function GlobalSearch({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<{ title: string; slug: string; category: string }[]>([]);
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        setOpen((open) => !open);
-      }
-    };
-    document.addEventListener("keydown", down);
-    return () => document.removeEventListener("keydown", down);
-  }, []);
+  const filteredGroups = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const matches = !q
+      ? SEARCH_INDEX.filter((item) => item.category === "Pages" || item.id === "ticket-sorano")
+      : SEARCH_INDEX.filter(
+          (item) =>
+            item.title.toLowerCase().includes(q) ||
+            item.subtitle.toLowerCase().includes(q) ||
+            item.keywords.toLowerCase().includes(q),
+        );
 
-  useEffect(() => {
-    const handleOpenSearch = () => setOpen(true);
-    window.addEventListener("open-search", handleOpenSearch);
-    return () => window.removeEventListener("open-search", handleOpenSearch);
-  }, []);
-
-  useEffect(() => {
-    if (!query) {
-      setResults([]);
-      return;
+    const groups = new Map<string, SearchEntry[]>();
+    for (const item of matches) {
+      const list = groups.get(item.category) ?? [];
+      list.push(item);
+      groups.set(item.category, list);
     }
-    const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-        if (res.ok) {
-          const data = (await res.json()) as { title: string; slug: string; category: string }[];
-          setResults(data);
-        }
-      } catch (err) {
-        console.error("Search error", err);
-      }
-    }, 300);
-    return () => clearTimeout(timer);
+    return Array.from(groups.entries());
   }, [query]);
 
-  const handleSelect = (path: string) => {
-    setOpen(false);
-    navigate({ to: path });
+  const handleSelect = (entry: SearchEntry) => {
+    onOpenChange(false);
+    setQuery("");
+    if (entry.externalUrl) {
+      window.open(entry.externalUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    navigate({ to: entry.path, hash: entry.hash });
+  };
+
+  const getCategoryIcon = (category: SearchEntry["category"]) => {
+    switch (category) {
+      case "Billetterie & Dates":
+        return <Ticket className="w-4 h-4 text-sky-500 shrink-0" />;
+      case "Artistes & Patrimoine":
+        return <Music className="w-4 h-4 text-primary shrink-0" />;
+      case "Formations & NANN-K":
+        return <GraduationCap className="w-4 h-4 text-primary shrink-0" />;
+      default:
+        return <Compass className="w-4 h-4 text-primary shrink-0" />;
+    }
   };
 
   return (
-    <CommandDialog open={open} onOpenChange={setOpen}>
+    <CommandDialog open={open} onOpenChange={onOpenChange} shouldFilter={false}>
       <CommandInput
-        placeholder={t("nav.search_placeholder", "Rechercher...")}
+        placeholder={t(
+          "nav.search_placeholder",
+          "Rechercher une page, un artiste, une formation, un billet...",
+        )}
         value={query}
         onValueChange={setQuery}
       />
       <CommandList>
-        <CommandEmpty>Aucun résultat.</CommandEmpty>
-
-        {!query && (
-          <CommandGroup heading="Pages">
-            <CommandItem onSelect={() => handleSelect("/")}>
-              <span>{t("nav.home")}</span>
-            </CommandItem>
-            <CommandItem onSelect={() => handleSelect("/blues-du-fleuve")}>
-              <span>{t("nav.festival")}</span>
-            </CommandItem>
-            <CommandItem onSelect={() => handleSelect("/formations")}>
-              <span>{t("nav.formations")}</span>
-            </CommandItem>
-            <CommandItem onSelect={() => handleSelect("/contact")}>
-              <span>{t("nav.contact")}</span>
-            </CommandItem>
-          </CommandGroup>
+        {filteredGroups.length === 0 && (
+          <CommandEmpty>Aucun résultat pour « {query} ».</CommandEmpty>
         )}
 
-        {results.length > 0 && (
-          <CommandGroup heading="Articles">
-            {results.map((article) => (
+        {filteredGroups.map(([category, items]) => (
+          <CommandGroup key={category} heading={category}>
+            {items.map((entry) => (
               <CommandItem
-                key={article.slug}
-                onSelect={() => handleSelect(`/articles/${article.slug}`)}
+                key={entry.id}
+                value={entry.id}
+                onSelect={() => handleSelect(entry)}
+                className="flex items-start gap-3 py-2.5 cursor-pointer"
               >
-                <span>{article.title}</span>
-                <span className="ml-auto text-xs text-muted-foreground">{article.category}</span>
+                <div className="mt-0.5">
+                  {entry.id === "page-tv" ? (
+                    <Tv className="w-4 h-4 text-primary shrink-0" />
+                  ) : entry.id === "page-contact" ? (
+                    <Phone className="w-4 h-4 text-primary shrink-0" />
+                  ) : (
+                    getCategoryIcon(entry.category)
+                  )}
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-semibold text-sm text-foreground truncate">
+                    {entry.title}
+                  </span>
+                  <span className="text-xs text-muted-foreground truncate">{entry.subtitle}</span>
+                </div>
               </CommandItem>
             ))}
           </CommandGroup>
-        )}
+        ))}
       </CommandList>
     </CommandDialog>
   );

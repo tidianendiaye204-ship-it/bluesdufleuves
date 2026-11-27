@@ -54,7 +54,7 @@ export function LiveAnnouncement() {
         };
       case "promo":
         return {
-          bg: "bg-linear-to-r from-purple-600 to-amber-500",
+          bg: "bg-linear-to-r from-[#04111f] via-primary to-sky-500",
           text: "text-white",
           border: "border-white/20",
           badgeBg: "bg-black/20",
