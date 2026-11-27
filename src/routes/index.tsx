@@ -1,10 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, Landmark, Music, GraduationCap, Calendar } from "lucide-react";
 import { createSeoMeta, createStructuredData } from "@/lib/seo";
+import { getPublishedArticlesFn } from "@/lib/articles";
 
 import { OptimizedImage } from "@/components/OptimizedImage";
 import { Lightbox } from "@/components/Lightbox";
@@ -82,6 +84,28 @@ function Home() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxImages, setLightboxImages] = useState<Array<{ src: string; alt: string }>>([]);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+
+  const { data: dbArticles = [] } = useQuery({
+    queryKey: ["publishedArticles"],
+    queryFn: () => getPublishedArticlesFn(),
+    staleTime: 60_000,
+  });
+
+  const displayedArticles = useMemo(() => {
+    const dynamicItems = dbArticles.map((a: any) => ({
+      to: `/articles/${a.slug}`,
+      category: a.category,
+      title: a.title,
+      excerpt: a.excerpt,
+      date: new Date(a.publishedAt).toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+      img: a.imageUrl,
+    }));
+    return [...dynamicItems, ...articles].slice(0, 3);
+  }, [dbArticles]);
 
   const { scrollY } = useScroll();
   const heroY = useTransform(scrollY, [0, 1000], ["0%", "40%"]);
@@ -523,7 +547,7 @@ function Home() {
 
           <div className="space-y-10">
             {/* Article à la Une en grand */}
-            {articles[0] && (
+            {displayedArticles[0] && (
               <motion.div
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -531,12 +555,12 @@ function Home() {
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               >
                 <NewsCard
-                  to={articles[0].to}
-                  imgSrc={articles[0].img}
-                  category={articles[0].category}
-                  date={articles[0].date}
-                  title={articles[0].title}
-                  excerpt={articles[0].excerpt}
+                  to={displayedArticles[0].to}
+                  imgSrc={displayedArticles[0].img}
+                  category={displayedArticles[0].category}
+                  date={displayedArticles[0].date}
+                  title={displayedArticles[0].title}
+                  excerpt={displayedArticles[0].excerpt}
                   readMoreText={t("home.readMore")}
                   featured
                 />
@@ -545,9 +569,9 @@ function Home() {
 
             {/* Autres articles */}
             <div className="grid md:grid-cols-2 gap-10">
-              {articles.slice(1).map((article, idx) => (
+              {displayedArticles.slice(1).map((article, idx) => (
                 <motion.div
-                  key={article.title}
+                  key={`${article.to}-${article.title}`}
                   initial={{ opacity: 0, y: 50 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-50px" }}

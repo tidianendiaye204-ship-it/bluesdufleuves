@@ -8,6 +8,7 @@ import { ArrowLeft, Save, Eye, Edit3 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { sendNewsletterBlast } from "@/lib/email";
 import { newsletter } from "@/db/schema";
+import { requireAuth } from "@/lib/session-middleware";
 
 const articleSchema = z.object({
   title: z.string().min(1),
@@ -22,6 +23,7 @@ const articleSchema = z.object({
 export const createArticleFn = createServerFn({ method: "POST" })
   .validator((data: z.infer<typeof articleSchema>) => articleSchema.parse(data))
   .handler(async ({ data }) => {
+    await requireAuth();
     const db = getDb();
     const { sendNewsletter, ...articleData } = data;
 
@@ -178,14 +180,14 @@ function CreateArticlePage() {
 
             <div>
               <label className="block text-sm font-bold uppercase tracking-wide mb-2">
-                URL de l'image
+                URL ou chemin de l&apos;image
               </label>
               <input
-                type="url"
+                type="text"
                 value={form.imageUrl}
                 onChange={(e) => setForm((prev) => ({ ...prev, imageUrl: e.target.value }))}
                 className="w-full bg-background border border-border rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-primary"
-                placeholder="https://..."
+                placeholder="https://... ou /festival-baba-maal.webp"
                 required
               />
             </div>

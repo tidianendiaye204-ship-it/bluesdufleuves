@@ -132,11 +132,7 @@ export async function sendNewsletterBlast(
       batches.push(emails.slice(i, i + BATCH_SIZE));
     }
 
-    const articleUrl = `https://levillagepodor.com/admin/articles`; // We will adjust link later if there's a public article page, for now we can just point to homepage or if they have a dynamic route. Actually wait, do they have a public article route?
-    // Let's check if they have a public article route. For now I'll just use a generic or # placeholder, but I will put a proper link if I find it.
-    // Let me just link to the main site for now, or / (home).
-
-    // I will write the function assuming the article page is at / (for now).
+    const articleUrl = `https://levillagepodor.com/articles/${encodeURIComponent(article.slug)}`;
 
     for (const batch of batches) {
       const emailOptions = batch.map((email) => ({

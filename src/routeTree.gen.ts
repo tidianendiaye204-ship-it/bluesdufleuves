@@ -18,6 +18,7 @@ import { Route as BilletterieRouteImport } from './routes/billetterie'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as ArticlesSlugRouteImport } from './routes/articles.$slug'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminInscriptionsRouteImport } from './routes/admin/inscriptions'
 import { Route as AdminContactsRouteImport } from './routes/admin/contacts'
@@ -70,6 +71,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
+  id: '/articles/$slug',
+  path: '/articles/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/admin/contacts': typeof AdminContactsRoute
   '/admin/inscriptions': typeof AdminInscriptionsRoute
   '/admin/login': typeof AdminLoginRoute
+  '/articles/$slug': typeof ArticlesSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/articles/new': typeof AdminArticlesNewRoute
   '/admin/articles/': typeof AdminArticlesIndexRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/admin/contacts': typeof AdminContactsRoute
   '/admin/inscriptions': typeof AdminInscriptionsRoute
   '/admin/login': typeof AdminLoginRoute
+  '/articles/$slug': typeof ArticlesSlugRoute
   '/admin': typeof AdminIndexRoute
   '/admin/articles/new': typeof AdminArticlesNewRoute
   '/admin/articles': typeof AdminArticlesIndexRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/admin/contacts': typeof AdminContactsRoute
   '/admin/inscriptions': typeof AdminInscriptionsRoute
   '/admin/login': typeof AdminLoginRoute
+  '/articles/$slug': typeof ArticlesSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/articles/new': typeof AdminArticlesNewRoute
   '/admin/articles/': typeof AdminArticlesIndexRoute
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
     | '/admin/contacts'
     | '/admin/inscriptions'
     | '/admin/login'
+    | '/articles/$slug'
     | '/admin/'
     | '/admin/articles/new'
     | '/admin/articles/'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/admin/contacts'
     | '/admin/inscriptions'
     | '/admin/login'
+    | '/articles/$slug'
     | '/admin'
     | '/admin/articles/new'
     | '/admin/articles'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/admin/contacts'
     | '/admin/inscriptions'
     | '/admin/login'
+    | '/articles/$slug'
     | '/admin/'
     | '/admin/articles/new'
     | '/admin/articles/'
@@ -214,6 +226,7 @@ export interface RootRouteChildren {
   FormationsRoute: typeof FormationsRoute
   NannKMediaRoute: typeof NannKMediaRoute
   NannkaTvRoute: typeof NannkaTvRoute
+  ArticlesSlugRoute: typeof ArticlesSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -280,6 +293,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/articles/$slug': {
+      id: '/articles/$slug'
+      path: '/articles/$slug'
+      fullPath: '/articles/$slug'
+      preLoaderRoute: typeof ArticlesSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/admin/login': {
       id: '/admin/login'
@@ -357,6 +377,7 @@ const rootRouteChildren: RootRouteChildren = {
   FormationsRoute: FormationsRoute,
   NannKMediaRoute: NannKMediaRoute,
   NannkaTvRoute: NannkaTvRoute,
+  ArticlesSlugRoute: ArticlesSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -99,6 +99,16 @@ const SEARCH_INDEX: SearchEntry[] = [
     path: "/blues-du-fleuve",
     keywords: "oumar wade producteur exécutif mot discours ndioum birom diop baye fall marva",
   },
+  {
+    id: "practical-guide",
+    title: "Venir à Podor & Ndioum · Infos Pratiques, Route & Hébergement",
+    subtitle: "Itinéraire RN2 depuis Dakar, logements du Fouta & visite du centre The Village",
+    category: "Billetterie & Dates",
+    path: "/blues-du-fleuve",
+    hash: "infos-pratiques",
+    keywords:
+      "venir podor ndioum transport route rn2 hôtel hébergement logement visite musée pratique",
+  },
 
   // Artistes & Patrimoine
   {

@@ -2233,6 +2233,109 @@ function BluesDuFleuve() {
         </div>
       </section>
 
+      {/* ──────────────────── INFOS PRATIQUES : PRÉPARER SA VENUE À PODOR & NDIOUM ──────────────────── */}
+      <section
+        id="infos-pratiques"
+        className="relative py-24 bg-[#04111f] text-white border-t border-white/10 overflow-hidden"
+      >
+        <div className="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-sky-500/10 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 right-1/4 w-80 h-80 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
+
+        <div className="container-page relative z-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
+            <div>
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-sky-400/35 bg-sky-500/10 text-sky-300 text-xs font-extrabold uppercase tracking-[0.3em] mb-4">
+                <MapPin size={14} className="text-sky-400" />
+                <span>Guide du Festivalier</span>
+              </div>
+              <h2 className="font-display text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight">
+                Venir à <span className="text-sky-400">Podor &amp; Ndioum</span>
+              </h2>
+            </div>
+            <p className="text-base sm:text-lg text-white/75 font-serif max-w-xl leading-relaxed">
+              Tout ce qu&apos;il faut savoir pour rejoindre le Fouta Toro, loger au bord du fleuve
+              Sénégal et visiter le centre culturel <strong>The Village</strong>.
+            </p>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              {
+                icon: Globe,
+                tag: "Accès & Route RN2",
+                title: "Rejoindre le Fouta",
+                desc: "Depuis Dakar (~480 km), empruntez l'autoroute puis la Route Nationale 2 via Saint-Louis et Richard-Toll jusqu'à Ndioum et Podor. Des liaisons régulières (cars climatisés et sept-places) partent quotidiennement.",
+              },
+              {
+                icon: Heart,
+                tag: "Séjour & Teranga",
+                title: "Où loger sur place",
+                desc: "Maisons d'hôtes historiques sur les quais de Podor, hôtels et campements à Podor et Ndioum, ainsi que l'accueil traditionnel chez l'habitant. Pensez à réserver tôt pour le week-end du 04 au 06 décembre.",
+              },
+              {
+                icon: Clock,
+                tag: "Ouvert toute l'année",
+                title: "Visiter The Village",
+                desc: "Au cœur de Podor, découvrez le musée du patrimoine Haalpulaar, les studios de création, les salles de formation NANN-K et les expositions d'artisanat de la vallée du fleuve.",
+              },
+              {
+                icon: Shield,
+                tag: "Conseils pratiques",
+                title: "Bien vivre le Festival",
+                desc: "Journées ensoleillées et soirées fraîches au bord du fleuve en décembre : prévoyez une tenue légère en journée et une étole ou veste douce pour les concerts nocturnes en plein air.",
+              },
+            ].map((card) => (
+              <div
+                key={card.title}
+                className="rounded-3xl p-6 sm:p-7 bg-white/[0.04] border border-white/12 hover:border-sky-400/50 transition-all duration-300 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center mb-5">
+                    <card.icon size={22} className="text-sky-400" />
+                  </div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-sky-300 block mb-1.5">
+                    {card.tag}
+                  </span>
+                  <h3 className="font-display text-xl font-bold text-white mb-3">{card.title}</h3>
+                  <p className="text-sm text-white/75 font-serif leading-relaxed">{card.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Barre d'actions rapides : Google Maps, Contact & Billetterie */}
+          <div className="mt-10 p-6 sm:p-8 rounded-3xl bg-white/[0.05] border border-sky-400/25 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-white">
+                Besoin d&apos;aide pour organiser votre déplacement ou accréditation presse ?
+              </h3>
+              <p className="text-sm text-white/70 font-serif mt-1">
+                Notre équipe à Podor vous accompagne pour les groupes, partenaires et visiteurs.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Podor+Senegal"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold uppercase tracking-widest transition"
+              >
+                <MapPin size={14} className="text-sky-400" />
+                <span>Itinéraire Maps</span>
+                <ExternalLink size={13} />
+              </a>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold uppercase tracking-widest shadow-lg shadow-sky-500/25 transition"
+              >
+                <span>Contacter l&apos;équipe</span>
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ──────────────────── PARTENAIRES AVEC RUBAN DÉFILANT CONTINU ──────────────────── */}
       <section className="relative py-24 border-y border-border overflow-hidden bg-muted/20">
         <div className="container-page relative z-10">
