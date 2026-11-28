@@ -83,13 +83,11 @@ export function LiveAnnouncement() {
   };
 
   const styles = getTypeStyles(currentAnnouncement?.type || "info");
-  const isClickable =
-    currentAnnouncement?.type === "promo" &&
-    (currentAnnouncement.mediaUrl || currentAnnouncement.actionUrl);
+  const isClickable = Boolean(currentAnnouncement?.mediaUrl || currentAnnouncement?.actionUrl);
 
   const formatExternalUrl = (url: string) => {
     if (!url) return url;
-    if (url.startsWith("http://") || url.startsWith("https://")) return url;
+    if (url.startsWith("/") || url.startsWith("http://") || url.startsWith("https://")) return url;
     return `https://${url}`;
   };
 
@@ -98,7 +96,12 @@ export function LiveAnnouncement() {
     if (currentAnnouncement.mediaUrl) {
       setModalOpen(true);
     } else if (currentAnnouncement.actionUrl) {
-      window.open(formatExternalUrl(currentAnnouncement.actionUrl), "_blank");
+      const target = formatExternalUrl(currentAnnouncement.actionUrl);
+      if (target.startsWith("/")) {
+        window.location.href = target;
+      } else {
+        window.open(target, "_blank", "noopener,noreferrer");
+      }
     }
   };
 
@@ -175,7 +178,7 @@ export function LiveAnnouncement() {
             >
               <div className="p-4 flex items-center justify-between border-b bg-muted/50">
                 <div className="flex items-center gap-3">
-                  <Star className="text-amber-500" />
+                  <Star className="text-sky-400" />
                   <h3 className="font-bold text-lg">{currentAnnouncement.message}</h3>
                 </div>
                 <button

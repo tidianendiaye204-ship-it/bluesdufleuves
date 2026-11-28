@@ -24,6 +24,7 @@ import { subscribeNewsletterFn } from "@/routes/__root";
 import { FESTIVAL_CONFIG } from "@/config/festival";
 import { OptimizedImage } from "@/components/OptimizedImage";
 import { MagneticButton } from "@/components/MagneticButton";
+import { FESTIVAL_CALENDAR_EVENTS, buildGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar";
 
 // Import images
 import crowdImg from "@/assets/baaba-maal.webp";
@@ -462,6 +463,32 @@ function Billetterie() {
                   </a>
                 </div>
               </div>
+
+              {/* Boutons Agenda Sorano */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadIcsFile(
+                      FESTIVAL_CALENDAR_EVENTS.sorano,
+                      "blues-du-fleuve-sorano-27-nov-2026.ics",
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider transition cursor-pointer"
+                >
+                  <Download size={13} className="text-sky-300" />
+                  <span>{t("festival.calendarIcs", "Ajouter à l'agenda (.ics)")}</span>
+                </button>
+                <a
+                  href={buildGoogleCalendarUrl(FESTIVAL_CALENDAR_EVENTS.sorano)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider transition"
+                >
+                  <Calendar size={13} className="text-sky-300" />
+                  <span>{t("festival.calendarGoogle", "Google Agenda")}</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -497,6 +524,30 @@ function Billetterie() {
                     </span>
                   </div>
                 ))}
+              </div>
+              <div className="flex flex-wrap justify-center md:justify-start gap-2 mt-6">
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadIcsFile(
+                      FESTIVAL_CALENDAR_EVENTS.podorNdioum,
+                      "blues-du-fleuve-podor-ndioum-2026.ics",
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-muted/40 hover:border-primary/40 hover:text-primary text-[11px] font-bold uppercase tracking-wider transition cursor-pointer"
+                >
+                  <Download size={12} />
+                  <span>{t("festival.calendarIcs", "Agenda (.ics)")}</span>
+                </button>
+                <a
+                  href={buildGoogleCalendarUrl(FESTIVAL_CALENDAR_EVENTS.podorNdioum)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-muted/40 hover:border-primary/40 hover:text-primary text-[11px] font-bold uppercase tracking-wider transition"
+                >
+                  <Calendar size={12} />
+                  <span>{t("festival.calendarGoogle", "Google Agenda")}</span>
+                </a>
               </div>
             </div>
 

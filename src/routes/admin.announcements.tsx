@@ -155,26 +155,24 @@ function AdminAnnouncements() {
               Ajouter
             </button>
           </div>
-          {newType === "promo" && (
-            <div className="flex flex-col sm:flex-row gap-3 mt-2">
-              <input
-                type="text"
-                value={newMediaUrl}
-                onChange={(e) => setNewMediaUrl(e.target.value)}
-                placeholder="URL de l'image (ex: https://...) ou ID YouTube"
-                className="flex-1 px-4 py-2 bg-muted/50 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-                disabled={isSubmitting}
-              />
-              <input
-                type="text"
-                value={newActionUrl}
-                onChange={(e) => setNewActionUrl(e.target.value)}
-                placeholder="Lien vers le site du partenaire (optionnel)"
-                className="flex-1 px-4 py-2 bg-muted/50 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-                disabled={isSubmitting}
-              />
-            </div>
-          )}
+          <div className="flex flex-col sm:flex-row gap-3 mt-1">
+            <input
+              type="text"
+              value={newActionUrl}
+              onChange={(e) => setNewActionUrl(e.target.value)}
+              placeholder="Lien cliquable optionnel : /billetterie ou https://..."
+              className="flex-1 px-4 py-2 bg-muted/50 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+              disabled={isSubmitting}
+            />
+            <input
+              type="text"
+              value={newMediaUrl}
+              onChange={(e) => setNewMediaUrl(e.target.value)}
+              placeholder="Image ou ID YouTube optionnel"
+              className="flex-1 px-4 py-2 bg-muted/50 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+              disabled={isSubmitting}
+            />
+          </div>
         </form>
       </div>
 
@@ -202,6 +200,8 @@ function AdminAnnouncements() {
                 type?: string;
                 isActive: boolean;
                 message: string;
+                actionUrl?: string | null;
+                mediaUrl?: string | null;
                 createdAt: string;
               }) => {
                 const typeData = getTypeLabel(announcement.type || "info");
@@ -215,7 +215,7 @@ function AdminAnnouncements() {
                     }`}
                   >
                     <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-1">
+                      <div className="flex flex-wrap items-center gap-3 mb-1">
                         <span
                           className={`w-2 h-2 rounded-full ${announcement.isActive ? "bg-green-500 animate-pulse" : "bg-gray-300"}`}
                         ></span>
@@ -224,6 +224,11 @@ function AdminAnnouncements() {
                         >
                           <span>{typeData.emoji}</span> {typeData.label}
                         </span>
+                        {announcement.actionUrl && (
+                          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-600 border border-sky-500/20 font-mono truncate max-w-60">
+                            🔗 {announcement.actionUrl}
+                          </span>
+                        )}
                         <span className="text-xs text-muted-foreground font-medium">
                           {new Date(announcement.createdAt).toLocaleDateString("fr-FR", {
                             day: "numeric",

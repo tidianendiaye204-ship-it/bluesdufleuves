@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { MessageCircle, X, Send, Loader2, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { chatFn } from "@/lib/chat";
 
 type Message = {
@@ -8,33 +9,48 @@ type Message = {
   text: string;
 };
 
-const QUICK_QUESTIONS = [
-  {
-    label: "🎟️ Ticket 27 Nov (Sorano)",
-    query: "Comment acheter un ticket pour le concert du 27 novembre à Sorano ?",
-  },
-  {
-    label: "📅 Dates du Festival",
-    query: "Quelles sont les dates et lieux de la 18e édition du festival Les Blues du Fleuve ?",
-  },
-  {
-    label: "🎓 Formations NANN-K",
-    query: "Quelles formations gratuites proposez-vous à The Village Podor ?",
-  },
-  { label: "📞 Nous contacter", query: "Comment contacter l'équipe de The Village Podor ?" },
-];
-
 export function Chatbot() {
+  const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: "model",
-      text: "Bonjour ! Je suis BluesBot, l'assistant officiel de The Village Podor et du festival Les Blues du Fleuve. Comment puis-je vous aider ?",
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const welcomeMessage = t(
+    "chatbot.welcome",
+    "Bonjour ! Je suis BluesBot, l'assistant officiel de The Village Podor et du festival Les Blues du Fleuve. Comment puis-je vous aider ?",
+  );
+
+  const quickQuestions = [
+    {
+      label: t("chatbot.q1Label", "🎟️ Ticket 27 Nov (Sorano)"),
+      query: t(
+        "chatbot.q1Query",
+        "Comment acheter un ticket pour le concert du 27 novembre à Sorano ?",
+      ),
+    },
+    {
+      label: t("chatbot.q2Label", "📅 Dates du Festival"),
+      query: t(
+        "chatbot.q2Query",
+        "Quelles sont les dates et lieux de la 18e édition du festival Les Blues du Fleuve ?",
+      ),
+    },
+    {
+      label: t("chatbot.q3Label", "🎓 Formations NANN-K"),
+      query: t(
+        "chatbot.q3Query",
+        "Quelles formations gratuites proposez-vous à The Village Podor ?",
+      ),
+    },
+    {
+      label: t("chatbot.q4Label", "📞 Nous contacter"),
+      query: t("chatbot.q4Query", "Comment contacter l'équipe de The Village Podor ?"),
+    },
+  ];
+
+  const displayedMessages: Message[] = [{ role: "model", text: welcomeMessage }, ...messages];
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -52,9 +68,8 @@ export function Chatbot() {
 
     setInput("");
 
-    // Conversion de l'historique pour l'API Gemini
-    // On ignore le tout premier message d'accueil car Gemini exige que l'historique commence par un "user" et non un "model".
-    const history = messages.slice(1).map((m) => ({
+    // Gemini exige que l'historique commence par un message "user".
+    const history = messages.map((m) => ({
       role: m.role,
       parts: [{ text: m.text }],
     }));
@@ -72,7 +87,10 @@ export function Chatbot() {
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: "model", text: "Une erreur est survenue lors de la communication." },
+        {
+          role: "model",
+          text: t("chatbot.error", "Une erreur est survenue lors de la communication."),
+        },
       ]);
     } finally {
       setIsLoading(false);
@@ -85,7 +103,7 @@ export function Chatbot() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-100">
+    <div className="fixed bottom-6 right-6 z-100" lang={i18n.language}>
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -103,7 +121,7 @@ export function Chatbot() {
                 <div>
                   <h3 className="font-bold font-display text-lg leading-tight">BluesBot</h3>
                   <p className="text-[10px] text-sky-200 uppercase tracking-widest font-semibold">
-                    Assistant Officiel · En ligne
+                    {t("chatbot.subtitle", "Assistant Officiel · En ligne")}
                   </p>
                 </div>
               </div>
@@ -117,7 +135,7 @@ export function Chatbot() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-muted/30">
-              {messages.map((msg, idx) => (
+              {displayedMessages.map((msg, idx) => (
                 <div
                   key={idx}
                   className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
@@ -135,13 +153,13 @@ export function Chatbot() {
               ))}
 
               {/* Suggestions rapides en 1 clic */}
-              {messages.length <= 2 && !isLoading && (
+              {messages.length <= 1 && !isLoading && (
                 <div className="pt-1 space-y-2">
                   <p className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground px-1">
-                    Questions fréquentes :
+                    {t("chatbot.faqHeading", "Questions fréquentes :")}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
-                    {QUICK_QUESTIONS.map((item) => (
+                    {quickQuestions.map((item) => (
                       <button
                         key={item.label}
                         type="button"
@@ -159,7 +177,9 @@ export function Chatbot() {
                 <div className="flex justify-start">
                   <div className="max-w-[80%] p-3.5 rounded-2xl text-sm bg-card border border-border text-foreground rounded-bl-sm flex items-center gap-3 shadow-sm">
                     <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                    <span className="opacity-70 italic">En train de répondre...</span>
+                    <span className="opacity-70 italic">
+                      {t("chatbot.thinking", "En train de répondre...")}
+                    </span>
                   </div>
                 </div>
               )}
@@ -171,7 +191,7 @@ export function Chatbot() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Posez votre question..."
+                placeholder={t("chatbot.placeholder", "Posez votre question...")}
                 className="flex-1 bg-muted/50 border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
                 disabled={isLoading}
               />

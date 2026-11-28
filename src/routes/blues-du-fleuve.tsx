@@ -26,6 +26,7 @@ import {
   Ticket,
   Clock,
   ExternalLink,
+  Download,
   X,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
@@ -40,6 +41,7 @@ import { artistes, piliers, videos, galleryImages } from "@/data/festival-conten
 import { MagneticButton } from "@/components/MagneticButton";
 import { Countdown } from "@/components/Countdown";
 import { FESTIVAL_CONFIG } from "@/config/festival";
+import { FESTIVAL_CALENDAR_EVENTS, buildGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar";
 
 export const Route = createFileRoute("/blues-du-fleuve")({
   head: () => {
@@ -100,6 +102,7 @@ function BluesDuFleuve() {
   const [activePresTab, setActivePresTab] = useState(0);
   const [activeArtistIdx, setActiveArtistIdx] = useState(0);
   const [activeVideoIdx, setActiveVideoIdx] = useState(0);
+  const [activeDay, setActiveDay] = useState(0);
   const [showFullProducerMsg, setShowFullProducerMsg] = useState(false);
 
   const { scrollYProgress: pageScrollProgress } = useScroll();
@@ -1643,46 +1646,73 @@ function BluesDuFleuve() {
                 </div>
               </div>
 
-              <div className="pt-5 border-t border-border/80 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div>
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground block font-bold">
-                      Entrée Unique
-                    </span>
-                    <span className="font-display text-lg font-black text-foreground">
-                      10.000 FCFA
-                    </span>
+              <div className="pt-5 border-t border-border/80 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider text-muted-foreground block font-bold">
+                        Entrée Unique
+                      </span>
+                      <span className="font-display text-lg font-black text-foreground">
+                        10.000 FCFA
+                      </span>
+                    </div>
+                    <div className="h-6 w-px bg-border" />
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider text-primary block font-bold">
+                        VIP
+                      </span>
+                      <span className="font-display text-lg font-black text-primary">
+                        20.000 FCFA
+                      </span>
+                    </div>
                   </div>
-                  <div className="h-6 w-px bg-border" />
-                  <div>
-                    <span className="text-[10px] uppercase tracking-wider text-primary block font-bold">
-                      VIP
-                    </span>
-                    <span className="font-display text-lg font-black text-primary">
-                      20.000 FCFA
-                    </span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <a
+                      href="https://events.in-tickets-sn.com/evenements/les-blues-du-fleuves"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-white text-xs font-bold uppercase tracking-wider hover:bg-primary/90 transition-colors"
+                    >
+                      <Ticket size={13} />
+                      <span>Acheter sur IN-TICKETS</span>
+                      <ExternalLink size={12} />
+                    </a>
+                    <a
+                      href="#en-route"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        document.getElementById("en-route")?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      className="text-xs font-bold uppercase tracking-wider text-primary hover:underline flex items-center gap-1"
+                    >
+                      Voir l&apos;affiche &amp; QR <ChevronRight size={14} />
+                    </a>
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-3">
+
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadIcsFile(
+                        FESTIVAL_CALENDAR_EVENTS.sorano,
+                        "blues-du-fleuve-sorano-27-nov-2026.ics",
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-muted/40 hover:border-primary/40 hover:text-primary text-[11px] font-bold uppercase tracking-wider transition cursor-pointer"
+                  >
+                    <Download size={12} />
+                    <span>{t("festival.calendarIcs", "Agenda (.ics)")}</span>
+                  </button>
                   <a
-                    href="https://events.in-tickets-sn.com/evenements/les-blues-du-fleuves"
+                    href={buildGoogleCalendarUrl(FESTIVAL_CALENDAR_EVENTS.sorano)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-white text-xs font-bold uppercase tracking-wider hover:bg-primary/90 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-muted/40 hover:border-primary/40 hover:text-primary text-[11px] font-bold uppercase tracking-wider transition"
                   >
-                    <Ticket size={13} />
-                    <span>Acheter sur IN-TICKETS</span>
-                    <ExternalLink size={12} />
-                  </a>
-                  <a
-                    href="#en-route"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      document.getElementById("en-route")?.scrollIntoView({ behavior: "smooth" });
-                    }}
-                    className="text-xs font-bold uppercase tracking-wider text-primary hover:underline flex items-center gap-1"
-                  >
-                    Voir l&apos;affiche &amp; QR <ChevronRight size={14} />
+                    <Calendar size={12} />
+                    <span>{t("festival.calendarGoogle", "Google Agenda")}</span>
                   </a>
                 </div>
               </div>
@@ -1727,24 +1757,171 @@ function BluesDuFleuve() {
                   </div>
                   <div className="flex items-center gap-3 text-sm text-muted-foreground">
                     <Music2 size={16} className="text-primary shrink-0" />
-                    <span>Programmation jour par jour bientôt dévoilée</span>
+                    <span>Programmation jour par jour détaillée ci-dessous</span>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-5 border-t border-border/80 flex items-center justify-between gap-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Pass 3 Jours &amp; Pass VIP
-                </span>
-                <Link
-                  to="/billetterie"
-                  className="text-xs font-bold uppercase tracking-wider text-primary hover:underline flex items-center gap-1"
-                >
-                  Accéder à la billetterie <ChevronRight size={14} />
-                </Link>
+              <div className="pt-5 border-t border-border/80 space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Pass 3 Jours &amp; Pass VIP
+                  </span>
+                  <Link
+                    to="/billetterie"
+                    className="text-xs font-bold uppercase tracking-wider text-primary hover:underline flex items-center gap-1"
+                  >
+                    Accéder à la billetterie <ChevronRight size={14} />
+                  </Link>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadIcsFile(
+                        FESTIVAL_CALENDAR_EVENTS.podorNdioum,
+                        "blues-du-fleuve-podor-ndioum-2026.ics",
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-muted/40 hover:border-primary/40 hover:text-primary text-[11px] font-bold uppercase tracking-wider transition cursor-pointer"
+                  >
+                    <Download size={12} />
+                    <span>{t("festival.calendarIcs", "Agenda (.ics)")}</span>
+                  </button>
+                  <a
+                    href={buildGoogleCalendarUrl(FESTIVAL_CALENDAR_EVENTS.podorNdioum)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-muted/40 hover:border-primary/40 hover:text-primary text-[11px] font-bold uppercase tracking-wider transition"
+                  >
+                    <Calendar size={12} />
+                    <span>{t("festival.calendarGoogle", "Google Agenda")}</span>
+                  </a>
+                </div>
               </div>
             </motion.div>
           </div>
+
+          {/* ──── PROGRAMME INTERACTIF JOUR PAR JOUR (04 · 05 · 06 DÉCEMBRE) ──── */}
+          {(() => {
+            const daysSchedule = [
+              {
+                dateBadge: "Vendredi 04 Déc",
+                label: t("festival.day1"),
+                title: t("festival.day1Title"),
+                location: "Podor & Ndioum",
+                events: [
+                  t("festival.day1Event1"),
+                  t("festival.day1Event2"),
+                  t("festival.day1Event3"),
+                ],
+              },
+              {
+                dateBadge: "Samedi 05 Déc",
+                label: t("festival.day2"),
+                title: t("festival.day2Title"),
+                location: "Ndioum & Podor",
+                events: [
+                  t("festival.day2Event1"),
+                  t("festival.day2Event2"),
+                  t("festival.day2Event3"),
+                ],
+              },
+              {
+                dateBadge: "Dimanche 06 Déc",
+                label: t("festival.day3"),
+                title: t("festival.day3Title"),
+                location: "The Village · Podor",
+                events: [
+                  t("festival.day3Event1"),
+                  t("festival.day3Event2"),
+                  t("festival.day3Event3"),
+                ],
+              },
+            ];
+            const currentDay = daysSchedule[activeDay] ?? daysSchedule[0];
+            return (
+              <div className="mt-10 bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-xl">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border">
+                  <div>
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.28em] text-primary block mb-1">
+                      04 · 05 · 06 Décembre 2026
+                    </span>
+                    <h3 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight text-foreground">
+                      Temps forts <span className="text-primary">Jour par Jour</span>
+                    </h3>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {daysSchedule.map((day, idx) => {
+                      const active = idx === activeDay;
+                      return (
+                        <button
+                          key={day.dateBadge}
+                          type="button"
+                          onClick={() => setActiveDay(idx)}
+                          className={`px-4 py-2.5 rounded-2xl text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer border ${
+                            active
+                              ? "bg-[#04111f] text-sky-300 border-sky-400 shadow-lg shadow-sky-500/15"
+                              : "bg-muted/40 text-muted-foreground border-border hover:border-primary/40 hover:text-foreground"
+                          }`}
+                        >
+                          <span className="block text-[10px] opacity-80">{day.dateBadge}</span>
+                          <span>{day.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentDay.dateBadge}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: 0.25 }}
+                    className="pt-6 space-y-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h4 className="font-display text-xl sm:text-2xl font-bold text-foreground">
+                          {currentDay.title}
+                        </h4>
+                        <p className="text-xs uppercase tracking-widest text-primary font-bold flex items-center gap-1.5 mt-1">
+                          <MapPin size={13} />
+                          <span>{currentDay.location}</span>
+                        </p>
+                      </div>
+                      <span className="text-xs text-muted-foreground font-serif italic">
+                        {t(
+                          "festival.dayScheduleNote",
+                          "Les horaires détaillés et artistes invités sont actualisés en continu.",
+                        )}
+                      </span>
+                    </div>
+
+                    <div className="grid md:grid-cols-3 gap-4">
+                      {currentDay.events.map((ev, i) => (
+                        <div
+                          key={ev}
+                          className="p-4 sm:p-5 rounded-2xl bg-muted/35 border border-border/70 flex items-start gap-3.5"
+                        >
+                          <span className="w-7 h-7 rounded-full bg-primary text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
+                            0{i + 1}
+                          </span>
+                          <p className="text-sm sm:text-base font-medium text-foreground leading-snug">
+                            {ev}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            );
+          })()}
 
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -2246,15 +2423,20 @@ function BluesDuFleuve() {
             <div>
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-sky-400/35 bg-sky-500/10 text-sky-300 text-xs font-extrabold uppercase tracking-[0.3em] mb-4">
                 <MapPin size={14} className="text-sky-400" />
-                <span>Guide du Festivalier</span>
+                <span>{t("festival.practicalBadge", "Guide du Festivalier")}</span>
               </div>
               <h2 className="font-display text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight">
-                Venir à <span className="text-sky-400">Podor &amp; Ndioum</span>
+                {t("festival.practicalTitle1", "Venir à")}{" "}
+                <span className="text-sky-400">
+                  {t("festival.practicalTitle2", "Podor & Ndioum")}
+                </span>
               </h2>
             </div>
             <p className="text-base sm:text-lg text-white/75 font-serif max-w-xl leading-relaxed">
-              Tout ce qu&apos;il faut savoir pour rejoindre le Fouta Toro, loger au bord du fleuve
-              Sénégal et visiter le centre culturel <strong>The Village</strong>.
+              {t(
+                "festival.practicalSubtitle",
+                "Tout ce qu'il faut savoir pour rejoindre le Fouta Toro, loger au bord du fleuve Sénégal et visiter le centre culturel The Village.",
+              )}
             </p>
           </div>
 
@@ -2262,27 +2444,39 @@ function BluesDuFleuve() {
             {[
               {
                 icon: Globe,
-                tag: "Accès & Route RN2",
-                title: "Rejoindre le Fouta",
-                desc: "Depuis Dakar (~480 km), empruntez l'autoroute puis la Route Nationale 2 via Saint-Louis et Richard-Toll jusqu'à Ndioum et Podor. Des liaisons régulières (cars climatisés et sept-places) partent quotidiennement.",
+                tag: t("festival.practicalCard1Tag", "Accès & Route RN2"),
+                title: t("festival.practicalCard1Title", "Rejoindre le Fouta"),
+                desc: t(
+                  "festival.practicalCard1Desc",
+                  "Depuis Dakar (~480 km), empruntez l'autoroute puis la Route Nationale 2 via Saint-Louis et Richard-Toll jusqu'à Ndioum et Podor. Des liaisons régulières (cars climatisés et sept-places) partent quotidiennement.",
+                ),
               },
               {
                 icon: Heart,
-                tag: "Séjour & Teranga",
-                title: "Où loger sur place",
-                desc: "Maisons d'hôtes historiques sur les quais de Podor, hôtels et campements à Podor et Ndioum, ainsi que l'accueil traditionnel chez l'habitant. Pensez à réserver tôt pour le week-end du 04 au 06 décembre.",
+                tag: t("festival.practicalCard2Tag", "Séjour & Teranga"),
+                title: t("festival.practicalCard2Title", "Où loger sur place"),
+                desc: t(
+                  "festival.practicalCard2Desc",
+                  "Maisons d'hôtes historiques sur les quais de Podor, hôtels et campements à Podor et Ndioum, ainsi que l'accueil traditionnel chez l'habitant. Pensez à réserver tôt pour le week-end du 04 au 06 décembre.",
+                ),
               },
               {
                 icon: Clock,
-                tag: "Ouvert toute l'année",
-                title: "Visiter The Village",
-                desc: "Au cœur de Podor, découvrez le musée du patrimoine Haalpulaar, les studios de création, les salles de formation NANN-K et les expositions d'artisanat de la vallée du fleuve.",
+                tag: t("festival.practicalCard3Tag", "Ouvert toute l'année"),
+                title: t("festival.practicalCard3Title", "Visiter The Village"),
+                desc: t(
+                  "festival.practicalCard3Desc",
+                  "Au cœur de Podor, découvrez le musée du patrimoine Haalpulaar, les studios de création, les salles de formation NANN-K et les expositions d'artisanat de la vallée du fleuve.",
+                ),
               },
               {
                 icon: Shield,
-                tag: "Conseils pratiques",
-                title: "Bien vivre le Festival",
-                desc: "Journées ensoleillées et soirées fraîches au bord du fleuve en décembre : prévoyez une tenue légère en journée et une étole ou veste douce pour les concerts nocturnes en plein air.",
+                tag: t("festival.practicalCard4Tag", "Conseils pratiques"),
+                title: t("festival.practicalCard4Title", "Bien vivre le Festival"),
+                desc: t(
+                  "festival.practicalCard4Desc",
+                  "Journées ensoleillées et soirées fraîches au bord du fleuve en décembre : prévoyez une tenue légère en journée et une étole ou veste douce pour les concerts nocturnes en plein air.",
+                ),
               },
             ].map((card) => (
               <div
@@ -2307,10 +2501,16 @@ function BluesDuFleuve() {
           <div className="mt-10 p-6 sm:p-8 rounded-3xl bg-white/[0.05] border border-sky-400/25 flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
               <h3 className="font-display text-xl sm:text-2xl font-bold text-white">
-                Besoin d&apos;aide pour organiser votre déplacement ou accréditation presse ?
+                {t(
+                  "festival.practicalHelpTitle",
+                  "Besoin d'aide pour organiser votre déplacement ou accréditation presse ?",
+                )}
               </h3>
               <p className="text-sm text-white/70 font-serif mt-1">
-                Notre équipe à Podor vous accompagne pour les groupes, partenaires et visiteurs.
+                {t(
+                  "festival.practicalHelpDesc",
+                  "Notre équipe à Podor vous accompagne pour les groupes, partenaires et visiteurs.",
+                )}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -2321,14 +2521,14 @@ function BluesDuFleuve() {
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold uppercase tracking-widest transition"
               >
                 <MapPin size={14} className="text-sky-400" />
-                <span>Itinéraire Maps</span>
+                <span>{t("festival.practicalMaps", "Itinéraire Maps")}</span>
                 <ExternalLink size={13} />
               </a>
               <Link
                 to="/contact"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold uppercase tracking-widest shadow-lg shadow-sky-500/25 transition"
               >
-                <span>Contacter l&apos;équipe</span>
+                <span>{t("festival.practicalContact", "Contacter l'équipe")}</span>
                 <ArrowRight size={14} />
               </Link>
             </div>

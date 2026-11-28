@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#04111f" />
+    <title>Vous êtes hors ligne · The Village Podor</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        min-height: 100vh;
+        background: radial-gradient(circle at top right, #0c4a6e 0%, #04111f 55%, #020811 100%);
+        color: #f8fafc;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .card {
+        width: 100%;
+        max-width: 520px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        border-radius: 24px;
+        padding: 32px 28px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        text-align: center;
+      }
+      .logo {
+        width: 76px;
+        height: 76px;
+        object-fit: contain;
+        margin: 0 auto 16px;
+        display: block;
+      }
+      .badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.15);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        color: #38bdf8;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+      }
+      h1 {
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 10px;
+      }
+      .subtitle {
+        font-size: 14px;
+        color: rgba(248, 250, 252, 0.78);
+        line-height: 1.6;
+        margin-bottom: 24px;
+      }
+      .info-box {
+        background: rgba(4, 17, 31, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 16px;
+        padding: 18px;
+        text-align: left;
+        margin-bottom: 24px;
+      }
+      .info-item + .info-item {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .info-label {
+        display: block;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #38bdf8;
+        margin-bottom: 3px;
+      }
+      .info-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: #ffffff;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 14px 20px;
+        border: none;
+        border-radius: 999px;
+        background: #0ea5e9;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+      .btn:hover {
+        background: #38bdf8;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img src="/logo-the-village.webp" alt="The Village Podor" class="logo" />
+      <span class="badge">Mode Hors Ligne</span>
+      <h1>Vous êtes hors ligne · The Village Podor</h1>
+      <p class="subtitle">
+        Votre connexion Internet est momentanément interrompue. Retrouvez ici l&apos;essentiel des
+        repères du festival en attendant le retour du réseau.
+      </p>
+
+      <section class="info-box">
+        <div class="info-item">
+          <span class="info-label">18e Édition · Podor &amp; Ndioum</span>
+          <span class="info-value">Les Blues du Fleuve : 04 – 06 Décembre 2026</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Avant-Première Dakar</span>
+          <span class="info-value">Théâtre National Daniel Sorano : 27 Novembre 2026 à 21h00</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Contact &amp; Renseignements</span>
+          <span class="info-value">contact@levillagepodor.com</span>
+        </div>
+      </section>
+
+      <button type="button" class="btn" onclick="window.location.reload()">
+        Réessayer la connexion
+      </button>
+    </main>
+  </body>
+</html>

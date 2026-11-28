@@ -3,4 +3,3 @@ Allow: /
 Disallow: /admin
 
 Sitemap: https://levillagepodor.com/sitemap.xml
-Sitemap: https://levillagepodor.com/api/sitemap.xml

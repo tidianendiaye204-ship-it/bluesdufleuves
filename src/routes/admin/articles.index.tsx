@@ -5,7 +5,7 @@ import { getDb } from "@/lib/db";
 import { articles } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { useState } from "react";
-import { Plus, Trash2, Calendar, ExternalLink, Eye, EyeOff } from "lucide-react";
+import { Plus, Trash2, Calendar, ExternalLink, Eye, EyeOff, Edit2 } from "lucide-react";
 import { requireAuth } from "@/lib/session-middleware";
 
 export const getArticlesFn = createServerFn({ method: "GET" }).handler(async () => {
@@ -132,6 +132,14 @@ function AdminArticlesList() {
                     <ExternalLink size={17} />
                   </a>
                 )}
+                <Link
+                  to="/admin/articles/$id/edit"
+                  params={{ id: String(article.id) }}
+                  title="Modifier l'article"
+                  className="p-2 border border-border rounded-lg text-muted-foreground hover:text-primary hover:border-primary/40 transition"
+                >
+                  <Edit2 size={17} />
+                </Link>
                 <button
                   onClick={() => handleTogglePublish(article.id, article.isPublished)}
                   disabled={busyId === article.id}

@@ -2,26 +2,26 @@ import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Play, Pause, Music, SkipForward } from "lucide-react";
 
-// Liste des audios de la playlist (à placer dans le dossier public)
-const PLAYLIST = ["/ambiance.mp3", "/baaba-maal-1.mp3", "/baaba-maal-2.mp3"];
+const PLAYLIST = [{ src: "/ambiance.mp3", title: "Ambiance du Fleuve" }];
 
 export function ImmersiveAudio() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Initialisation et gestion de la fin de piste
   useEffect(() => {
     if (!audioRef.current) {
-      audioRef.current = new Audio(PLAYLIST[0]);
+      audioRef.current = new Audio(PLAYLIST[0].src);
       audioRef.current.volume = 0.4;
+      audioRef.current.loop = PLAYLIST.length === 1;
     }
 
     const handleEnded = () => {
+      if (PLAYLIST.length <= 1) return;
       setCurrentTrackIndex((prev) => {
         const next = (prev + 1) % PLAYLIST.length;
         if (audioRef.current) {
-          audioRef.current.src = PLAYLIST[next];
+          audioRef.current.src = PLAYLIST[next].src;
           audioRef.current.play().catch(console.error);
         }
         return next;
@@ -36,7 +36,6 @@ export function ImmersiveAudio() {
     };
   }, []);
 
-  // Nettoyage au démontage
   useEffect(() => {
     return () => {
       if (audioRef.current) {
@@ -58,10 +57,11 @@ export function ImmersiveAudio() {
   };
 
   const handleNext = () => {
+    if (PLAYLIST.length <= 1) return;
     setCurrentTrackIndex((prev) => {
       const next = (prev + 1) % PLAYLIST.length;
       if (audioRef.current) {
-        audioRef.current.src = PLAYLIST[next];
+        audioRef.current.src = PLAYLIST[next].src;
         if (isPlaying) {
           audioRef.current.play().catch(console.error);
         }
@@ -69,6 +69,8 @@ export function ImmersiveAudio() {
       return next;
     });
   };
+
+  const currentTrack = PLAYLIST[currentTrackIndex];
 
   return (
     <motion.div
@@ -78,10 +80,9 @@ export function ImmersiveAudio() {
       className="fixed bottom-6 left-6 z-40"
     >
       <div className="relative group flex items-center gap-2 bg-card/80 backdrop-blur-md rounded-full border border-primary/30 p-1 shadow-lg hover:border-primary/60 transition-colors">
-        {/* Texte informatif au survol */}
         <div className="absolute left-full ml-4 opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap bg-card/90 backdrop-blur-md px-3 py-2 rounded-lg border border-border text-xs font-semibold text-foreground flex items-center gap-2 shadow-xl">
           <Music size={12} className="text-primary animate-pulse" />
-          {isPlaying ? `Lecture en cours (Piste ${currentTrackIndex + 1}/3)` : "Ambiance du Fleuve"}
+          {isPlaying ? `${currentTrack.title} · En lecture` : currentTrack.title}
         </div>
 
         <button
@@ -93,13 +94,12 @@ export function ImmersiveAudio() {
               : "text-primary hover:bg-primary/10"
           }`}
         >
-          {/* Effet vinyle/ondes si en lecture */}
           {isPlaying && (
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
               className="absolute inset-0 rounded-full border-2 border-dashed border-white/40"
-            ></motion.div>
+            />
           )}
 
           <div className="relative z-10 transition-colors">
@@ -111,14 +111,15 @@ export function ImmersiveAudio() {
           </div>
         </button>
 
-        {/* Bouton Suivant */}
-        <button
-          onClick={handleNext}
-          aria-label="Piste suivante"
-          className="w-10 h-10 rounded-full flex items-center justify-center text-primary/70 hover:text-primary hover:bg-primary/10 transition-colors mr-1"
-        >
-          <SkipForward size={18} />
-        </button>
+        {PLAYLIST.length > 1 && (
+          <button
+            onClick={handleNext}
+            aria-label="Piste suivante"
+            className="w-10 h-10 rounded-full flex items-center justify-center text-primary/70 hover:text-primary hover:bg-primary/10 transition-colors mr-1 cursor-pointer"
+          >
+            <SkipForward size={18} />
+          </button>
+        )}
       </div>
     </motion.div>
   );
