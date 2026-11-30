@@ -102,6 +102,7 @@ function BluesDuFleuve() {
   const [activeArtistIdx, setActiveArtistIdx] = useState(0);
   const [activeVideoIdx, setActiveVideoIdx] = useState(0);
   const [activeDay, setActiveDay] = useState(0);
+  const [trailerOpen, setTrailerOpen] = useState(false);
   const [showFullProducerMsg, setShowFullProducerMsg] = useState(false);
 
   const { scrollYProgress: pageScrollProgress } = useScroll();
@@ -270,8 +271,8 @@ function BluesDuFleuve() {
 
           <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
             <iframe
-              src="https://www.youtube.com/embed/IHAWprBOmzs?autoplay=1&mute=1&loop=1&playlist=IHAWprBOmzs&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0"
-              title="Les Blues du Fleuve — Vidéo d'arrière-plan officielle"
+              src="https://www.youtube.com/embed/YPC6-s_Bxw8?autoplay=1&mute=1&loop=1&playlist=YPC6-s_Bxw8&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0"
+              title="Les Blues du Fleuve 2026 — Bande-annonce officielle"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100vw,56.25vh)] h-[max(177.78vw,100vh)] scale-115 border-0 pointer-events-none"
             />
@@ -399,32 +400,27 @@ function BluesDuFleuve() {
               className="mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5"
             >
               <MagneticButton>
+                <button
+                  type="button"
+                  onClick={() => setTrailerOpen(true)}
+                  className="inline-flex items-center justify-center gap-2.5 w-full sm:w-fit bg-sky-500 hover:bg-sky-400 px-7 py-4 rounded-full text-white font-black uppercase tracking-[0.18em] text-xs shadow-[0_12px_35px_rgba(14,165,233,0.45)] transition-all cursor-pointer"
+                >
+                  <Play size={15} className="shrink-0 fill-current" />
+                  <span>Bande-Annonce 2026</span>
+                </button>
+              </MagneticButton>
+
+              <MagneticButton>
                 <a
                   href="#programme"
                   onClick={(e) => {
                     e.preventDefault();
                     document.getElementById("programme")?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center justify-center gap-2.5 w-full sm:w-fit bg-sky-500 hover:bg-sky-400 px-7 py-4 rounded-full text-white font-black uppercase tracking-[0.18em] text-xs shadow-[0_12px_35px_rgba(14,165,233,0.4)] transition-all"
+                  className="inline-flex items-center justify-center gap-2.5 w-full sm:w-fit bg-white/14 hover:bg-white/24 backdrop-blur-xl border border-white/30 px-7 py-4 rounded-full text-white font-bold uppercase tracking-[0.18em] text-xs transition-all"
                 >
-                  <Calendar size={16} className="shrink-0" />
+                  <Calendar size={15} className="shrink-0 text-sky-300" />
                   <span>{t("festival.viewProgram")}</span>
-                  <ArrowRight size={15} className="shrink-0" />
-                </a>
-              </MagneticButton>
-
-              <MagneticButton>
-                <a
-                  href="#infos-pratiques"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById("infos-pratiques")?.scrollIntoView({
-                      behavior: "smooth",
-                    });
-                  }}
-                  className="inline-flex items-center justify-center gap-2 w-full sm:w-fit px-7 py-4 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-xl border border-white/25 text-white font-bold uppercase tracking-[0.18em] text-xs transition-all"
-                >
-                  <span>{t("festival.practicalTitle1", "Venir à")} Podor & Ndioum</span>
                   <ArrowRight size={15} className="shrink-0" />
                 </a>
               </MagneticButton>
@@ -443,30 +439,30 @@ function BluesDuFleuve() {
           </div>
         </div>
 
-        {/* ── DOCK DE VERRE FLOTTANT : LA ROUTE DU FLEUVE (2 ESCALES) + COMPTE À REBOURS ── */}
+        {/* ── DOCK DE VERRE FLOTTANT : PARCOURS PODOR ↔ NDIOUM + COMPTE À REBOURS ── */}
         <div className="container-page pb-10 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.35 }}
-            className="rounded-3xl border border-white/15 bg-[#04111f]/75 backdrop-blur-2xl p-4 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.65)]"
+            className="rounded-3xl border border-sky-400/25 bg-[#04111f]/80 backdrop-blur-2xl p-4 sm:p-5 lg:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.65)] overflow-hidden"
           >
-            <div className="grid lg:grid-cols-12 gap-5 lg:gap-6 items-center">
-              {/* Les 2 escales fluviales animées (7 cols) */}
-              <div className="lg:col-span-7 grid sm:grid-cols-2 gap-3 relative">
+            <div className="grid lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
+              {/* Les 2 pôles du Festival reliés (7 cols) */}
+              <div className="lg:col-span-7 grid sm:grid-cols-2 gap-3.5 relative items-stretch">
                 {[
                   {
-                    step: "Escale 01",
-                    city: "Ndioum",
-                    date: "04–06 Déc 2026",
-                    sub: "Ville Hôte 18e Édition",
-                    href: "#presentation-podor",
+                    step: "Escale 01 · Berceau Historique",
+                    city: "Podor",
+                    venues: "Le Village · Le Quai · HLM",
+                    highlights: "Exposition · Régates · Carnaval · Intégration",
+                    href: "#programme",
                   },
                   {
-                    step: "Escale 02",
-                    city: "Podor · Le Quai",
-                    date: "04–06 Déc 2026",
-                    sub: "Berceau Historique",
+                    step: "Escale 02 · Ville Hôte 2026",
+                    city: "Ndioum",
+                    venues: "Stade de Ndioum · Centre-ville",
+                    highlights: "Forum NANN-K · Reboisement · Mégaconcerts",
                     href: "#programme",
                   },
                 ].map((escale, idx) => (
@@ -477,34 +473,46 @@ function BluesDuFleuve() {
                       e.preventDefault();
                       document.querySelector(escale.href)?.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className="group relative rounded-2xl border border-white/12 bg-white/[0.05] hover:bg-sky-500/15 hover:border-sky-400/45 p-3.5 sm:p-4 transition-all"
+                    className="group relative rounded-2xl border border-white/14 bg-white/[0.05] hover:bg-sky-500/15 hover:border-sky-400/50 p-4 sm:p-5 transition-all flex flex-col justify-between min-w-0"
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-[9px] font-black uppercase tracking-[0.24em] text-sky-300">
-                        {escale.step}
-                      </span>
-                      <span className="h-2 w-2 rounded-full bg-sky-400 group-hover:scale-125 transition-transform" />
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="text-[9px] font-black uppercase tracking-[0.2em] text-sky-300 truncate">
+                          {escale.step}
+                        </span>
+                        <span className="h-6 w-6 rounded-full bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0 group-hover:bg-sky-500 group-hover:text-white transition-colors">
+                          <MapPin size={12} />
+                        </span>
+                      </div>
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="font-display text-xl sm:text-2xl font-black text-white leading-tight">
+                          {escale.city}
+                        </p>
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-200/90 whitespace-nowrap">
+                          04–06 Déc
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-sky-300/90 mt-1 truncate">
+                        {escale.venues}
+                      </p>
                     </div>
-                    <p className="font-display text-base sm:text-lg font-black text-white leading-tight">
-                      {escale.city}
+                    <p className="text-[11px] text-white/65 font-serif mt-2.5 pt-2.5 border-t border-white/10 line-clamp-1">
+                      {escale.highlights}
                     </p>
-                    <p className="text-[11px] font-bold text-sky-200 mt-0.5">{escale.date}</p>
-                    <p className="text-[11px] text-white/65 font-serif mt-0.5">{escale.sub}</p>
-                    {idx < 1 && (
-                      <ChevronRight
-                        size={14}
-                        className="hidden sm:block absolute -right-2.5 top-1/2 -translate-y-1/2 text-sky-400/60 z-10"
-                      />
+                    {idx === 0 && (
+                      <div className="hidden sm:flex absolute -right-3.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-[#071c33] border border-sky-400/45 items-center justify-center text-sky-300 z-20 shadow-lg pointer-events-none">
+                        <ChevronRight size={14} />
+                      </div>
                     )}
                   </a>
                 ))}
               </div>
 
-              {/* Compte à rebours compact intégré (5 cols) */}
-              <div className="lg:col-span-5">
+              {/* Compte à rebours parfaitement aligné et sans aucun rognage (5 cols) */}
+              <div className="lg:col-span-5 flex">
                 <Countdown
                   targetDate={FESTIVAL_CONFIG.startDate}
-                  className="!p-3.5 sm:!p-4 !bg-white/[0.04] !border-white/12"
+                  className="!bg-white/[0.05] !border-white/14 flex flex-col justify-between"
                 />
               </div>
             </div>
@@ -1312,12 +1320,13 @@ function BluesDuFleuve() {
         </div>
       </section>
 
-      {/* ──────────────────── PROGRAMME OFFICIEL ──────────────────── */}
+      {/* ──────────────────── PROGRAMME OFFICIEL : 3 JOURS AU RYTHME DU FLEUVE ──────────────────── */}
       <section
         id="programme"
         className="relative border-b border-border bg-muted/20 overflow-hidden"
       >
-        <div className="container-page py-24 relative z-10">
+        <div className="container-page py-24 md:py-28 relative z-10">
+          {/* En-tête du Programme */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -1325,172 +1334,348 @@ function BluesDuFleuve() {
             transition={{ duration: 0.8 }}
             className="text-center mb-16"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-sm mb-6">
+            <div className="inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-sm mb-6">
               <Calendar size={14} className="text-primary" />
-              <span className="text-xs uppercase tracking-[0.4em] text-primary font-bold">
-                {FESTIVAL_CONFIG.dateTexte}
+              <span className="text-xs uppercase tracking-[0.28em] text-primary font-extrabold">
+                Du 04 au 06 décembre 2026 · Podor · Ndioum · 18ème édition
               </span>
             </div>
-            <h2 className="luxury-text text-4xl md:text-6xl lg:text-7xl font-black text-foreground uppercase tracking-tighter mb-4">
-              Programme <span className="text-primary">2026</span>
+            <h2 className="luxury-text text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-foreground uppercase tracking-tighter mb-4">
+              3 jours au rythme du <span className="text-primary">fleuve</span>
             </h2>
-            <p className="text-lg text-muted-foreground font-serif max-w-2xl mx-auto">
-              {t("festival.programDesc")}
+            <p className="text-lg sm:text-xl text-muted-foreground font-serif max-w-2xl mx-auto">
+              Trois jours entre Podor et Ndioum : musique, culture, patrimoine et intégration.
             </p>
           </motion.div>
 
-          <div className="max-w-3xl mx-auto">
-            {/* Le Festival à Podor & Ndioum */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="relative rounded-3xl border border-border bg-card p-6 sm:p-10 shadow-xl flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary text-xs font-extrabold uppercase tracking-wider">
-                    <Calendar size={13} /> 18ème Édition
+          {/* Bande-annonce Officielle en Vedette */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="max-w-5xl mx-auto mb-16 rounded-3xl overflow-hidden border border-sky-400/35 bg-[#04111f] text-white shadow-2xl"
+          >
+            <div className="px-5 py-4 sm:px-7 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300">
+                  <Play size={15} className="fill-current ml-0.5" />
+                </span>
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-sky-300 block">
+                    Bande-Annonce Officielle · 18ème Édition
                   </span>
-                  <span className="text-xs font-bold uppercase tracking-widest text-primary">
-                    {FESTIVAL_CONFIG.dateTexte}
-                  </span>
-                </div>
-
-                <h3 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight text-foreground mb-2">
-                  Festival <span className="text-primary">Podor &amp; Ndioum</span>
-                </h3>
-                <p className="text-sm text-muted-foreground font-serif mb-6">
-                  Trois jours de concerts géants, régates de pirogues, expositions artisanales,
-                  conférences et célébrations au cœur du Fouta Toro.
-                </p>
-
-                <div className="space-y-3 mb-6">
-                  <div className="flex items-center gap-3 text-sm text-foreground">
-                    <Award size={16} className="text-primary shrink-0" />
-                    <span>
-                      Parrain : <strong>Dr. Cheikh Oumar Anne</strong>, Maire de Ndioum
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-foreground">
-                    <MapPin size={16} className="text-primary shrink-0" />
-                    <span>{FESTIVAL_CONFIG.location}</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                    <Music2 size={16} className="text-primary shrink-0" />
-                    <span>Programmation jour par jour détaillée ci-dessous</span>
-                  </div>
+                  <h3 className="font-display text-base sm:text-lg font-bold text-white">
+                    Les Blues du Fleuve 2026 — De Podor à Ndioum
+                  </h3>
                 </div>
               </div>
-
-              <div className="pt-5 border-t border-border/80 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      downloadIcsFile(
-                        FESTIVAL_CALENDAR_EVENTS.podorNdioum,
-                        "blues-du-fleuve-podor-ndioum-2026.ics",
-                      )
-                    }
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-muted/40 hover:border-primary/40 hover:text-primary text-[11px] font-bold uppercase tracking-wider transition cursor-pointer"
-                  >
-                    <Download size={12} />
-                    <span>{t("festival.calendarIcs", "Agenda (.ics)")}</span>
-                  </button>
-                  <a
-                    href={buildGoogleCalendarUrl(FESTIVAL_CALENDAR_EVENTS.podorNdioum)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-muted/40 hover:border-primary/40 hover:text-primary text-[11px] font-bold uppercase tracking-wider transition"
-                  >
-                    <Calendar size={12} />
-                    <span>{t("festival.calendarGoogle", "Google Agenda")}</span>
-                  </a>
-                </div>
-                <a
-                  href="#infos-pratiques"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document
-                      .getElementById("infos-pratiques")
-                      ?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="text-xs font-bold uppercase tracking-wider text-primary hover:underline flex items-center gap-1"
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadIcsFile(
+                      FESTIVAL_CALENDAR_EVENTS.podorNdioum,
+                      "blues-du-fleuve-podor-ndioum-2026.ics",
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider transition cursor-pointer"
                 >
-                  Infos pratiques <ChevronRight size={14} />
+                  <Download size={12} className="text-sky-300" />
+                  <span>{t("festival.calendarIcs", "Agenda (.ics)")}</span>
+                </button>
+                <a
+                  href={buildGoogleCalendarUrl(FESTIVAL_CALENDAR_EVENTS.podorNdioum)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider transition"
+                >
+                  <Calendar size={12} className="text-sky-300" />
+                  <span>{t("festival.calendarGoogle", "Google Agenda")}</span>
                 </a>
               </div>
-            </motion.div>
+            </div>
+            <div className="aspect-video w-full bg-black relative">
+              <iframe
+                className="absolute inset-0 w-full h-full border-0"
+                src="https://www.youtube-nocookie.com/embed/YPC6-s_Bxw8?rel=0&modestbranding=1"
+                title="Bande-Annonce Officielle — Les Blues du Fleuve 2026"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+          </motion.div>
+
+          {/* ──── LE PARCOURS : DE PODOR À NDIOUM (01 · 02 · 03) ──── */}
+          <div className="mb-14">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+              <div>
+                <span className="text-xs font-extrabold uppercase tracking-[0.3em] text-primary block mb-1">
+                  Le parcours
+                </span>
+                <h3 className="font-display text-2xl sm:text-4xl font-black uppercase tracking-tight text-foreground">
+                  De Podor à <span className="text-primary">Ndioum</span>
+                </h3>
+              </div>
+              <p className="text-xs uppercase tracking-widest text-muted-foreground font-bold">
+                Cliquez sur une journée pour afficher ses horaires
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-5">
+              {[
+                {
+                  num: "01",
+                  date: "Vendredi 04 décembre",
+                  place: "Le Village & Le Quai",
+                  summary:
+                    "Exposition, ouverture officielle, régates sur le fleuve, animations et soirées.",
+                },
+                {
+                  num: "02",
+                  date: "Samedi 05 décembre",
+                  place: "Podor & Ndioum",
+                  summary: "Forum, caravane, reboisement, pétanque et deux mégaconcerts.",
+                },
+                {
+                  num: "03",
+                  date: "Dimanche 06 décembre",
+                  place: "Podor & Ndioum",
+                  summary: "Conférence, carnaval et grands concerts de clôture.",
+                },
+              ].map((step, idx) => {
+                const isSelected = activeDay === idx;
+                return (
+                  <button
+                    key={step.num}
+                    type="button"
+                    onClick={() => setActiveDay(idx)}
+                    className={`group text-left rounded-3xl p-6 sm:p-7 border transition-all duration-300 cursor-pointer flex flex-col justify-between ${
+                      isSelected
+                        ? "bg-[#04111f] text-white border-sky-400 shadow-xl shadow-sky-500/15 -translate-y-1"
+                        : "bg-card text-foreground border-border hover:border-primary/40 hover:-translate-y-0.5 shadow-sm"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-3 mb-4">
+                        <span
+                          className={`font-display text-4xl font-black leading-none ${
+                            isSelected ? "text-sky-400" : "text-primary/25 group-hover:text-primary"
+                          }`}
+                        >
+                          {step.num}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+                            isSelected
+                              ? "bg-sky-500/20 text-sky-300 border border-sky-400/30"
+                              : "bg-primary/10 text-primary"
+                          }`}
+                        >
+                          <MapPin size={11} />
+                          {step.place}
+                        </span>
+                      </div>
+                      <h4 className="font-display text-xl font-black uppercase tracking-tight mb-2">
+                        {step.date}
+                      </h4>
+                      <p
+                        className={`text-sm font-serif leading-relaxed ${
+                          isSelected ? "text-white/80" : "text-muted-foreground"
+                        }`}
+                      >
+                        {step.summary}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* ──── PROGRAMME INTERACTIF JOUR PAR JOUR (04 · 05 · 06 DÉCEMBRE) ──── */}
+          {/* ──── JOUR APRÈS JOUR : LE PROGRAMME DÉTAILLÉ ──── */}
           {(() => {
-            const daysSchedule = [
+            const detailedDays = [
               {
-                dateBadge: "Vendredi 04 Déc",
-                label: t("festival.day1"),
-                title: t("festival.day1Title"),
-                location: "Podor & Ndioum",
-                events: [
-                  t("festival.day1Event1"),
-                  t("festival.day1Event2"),
-                  t("festival.day1Event3"),
+                dayName: "Vendredi",
+                dayNum: "04",
+                month: "déc.",
+                headerLabel: "Jour 1 · Vendredi 04 décembre",
+                title: "Le fleuve en fête",
+                subtitle: "Ouverture officielle, régates sur le fleuve et premières soirées.",
+                slots: [
+                  {
+                    time: "10h00",
+                    title: "Exposition",
+                    venue: "Le Village",
+                    period: "Journée",
+                    desc: "Ouverture des expositions d'artisanat, d'art et de savoir-faire de la vallée.",
+                  },
+                  {
+                    time: "16h00",
+                    title: "Ouverture officielle, régates & animations folkloriques",
+                    venue: "Le Quai",
+                    period: "Après-midi",
+                    desc: "Allocutions officielles, régates traditionnelles de pirogues sur le fleuve et animations folkloriques.",
+                  },
+                  {
+                    time: "22h00",
+                    title: "Musique urbaine & talents locaux",
+                    venue: "Le Quai",
+                    period: "Soirée",
+                    desc: "Scène ouverte aux jeunes talents et sonorités urbaines de la vallée.",
+                  },
+                  {
+                    time: "22h00",
+                    title: "Soirée avec le groupe Africa Star",
+                    venue: "Le Village",
+                    period: "Soirée",
+                    desc: "Concert live festif dans l'enceinte du centre culturel The Village à Podor.",
+                  },
+                  {
+                    time: "22h00",
+                    title: "Projection de film",
+                    venue: "Ndioum",
+                    period: "Soirée",
+                    desc: "Séance cinéma en plein air pour lancer les festivités à Ndioum.",
+                  },
                 ],
               },
               {
-                dateBadge: "Samedi 05 Déc",
-                label: t("festival.day2"),
-                title: t("festival.day2Title"),
-                location: "Ndioum & Podor",
-                events: [
-                  t("festival.day2Event1"),
-                  t("festival.day2Event2"),
-                  t("festival.day2Event3"),
+                dayName: "Samedi",
+                dayNum: "05",
+                month: "déc.",
+                headerLabel: "Jour 2 · Samedi 05 décembre",
+                title: "La vallée danse",
+                subtitle: "Forum, caravane, reboisement, pétanque et deux mégaconcerts.",
+                slots: [
+                  {
+                    time: "10h00",
+                    title: "Forum des cellules NANN-K",
+                    venue: "Ndioum",
+                    period: "Matinée",
+                    desc: "Échanges citoyens autour de l'agriculture, l'élevage, la pêche, la culture et le numérique.",
+                  },
+                  {
+                    time: "15h00",
+                    title: "Caravane Podor – Ndioum",
+                    venue: "De Podor vers Ndioum",
+                    period: "Après-midi",
+                    desc: "Grande mobilisation populaire et culturelle reliant Podor à Ndioum.",
+                  },
+                  {
+                    time: "16h00",
+                    title: "Activité de reboisement",
+                    venue: "Ndioum",
+                    period: "Après-midi",
+                    desc: "Action écologique citoyenne pour un Fouta vert et durable.",
+                  },
+                  {
+                    time: "16h00",
+                    title: "Tournoi de pétanque",
+                    venue: "Le Quai · Podor",
+                    period: "Après-midi",
+                    desc: "Rencontre conviviale sur les berges historiques du fleuve à Podor.",
+                  },
+                  {
+                    time: "22h00",
+                    title: "Mégaconcert à Podor",
+                    venue: "Terrain HLM · Podor",
+                    period: "Soirée",
+                    desc: "Grande scène urbaine et populaire (DIP Doundou Guiss, Bakhaw, VJ et invités).",
+                  },
+                  {
+                    time: "22h00",
+                    title: "Mégaconcert à Ndioum avec Baaba Maal",
+                    venue: "Stade de Ndioum",
+                    period: "Soirée",
+                    desc: "Grand concert exceptionnel avec Baaba Maal, les musiciens du terroir, l'Ensemble Lyrique Traditionnel et invités.",
+                  },
                 ],
               },
               {
-                dateBadge: "Dimanche 06 Déc",
-                label: t("festival.day3"),
-                title: t("festival.day3Title"),
-                location: "The Village · Podor",
-                events: [
-                  t("festival.day3Event1"),
-                  t("festival.day3Event2"),
-                  t("festival.day3Event3"),
+                dayName: "Dimanche",
+                dayNum: "06",
+                month: "déc.",
+                headerLabel: "Jour 3 · Dimanche 06 décembre",
+                title: "Le chant de l'intégration",
+                subtitle: "Conférence, carnaval et grands concerts de clôture à Podor et Ndioum.",
+                slots: [
+                  {
+                    time: "10h00",
+                    title: "Conférence thématique",
+                    venue: "Podor",
+                    period: "Matinée",
+                    desc: "Panel de réflexion sur la culture, l'intégration des peuples du fleuve et le développement.",
+                  },
+                  {
+                    time: "16h00",
+                    title: "Carnaval Les Blues du Fleuve",
+                    venue: "Podor",
+                    period: "Après-midi",
+                    desc: "Grand défilé de troupes traditionnelles, danses, masques et couleurs du Fouta.",
+                  },
+                  {
+                    time: "22h00",
+                    title: "Concert de l'Intégration avec Baaba Maal",
+                    venue: "Podor",
+                    period: "Soirée · Clôture",
+                    desc: "Apothéose sur le fleuve réunissant Baaba Maal et des artistes du Sénégal, du Mali, de la Guinée et de la Mauritanie.",
+                  },
+                  {
+                    time: "22h00",
+                    title: "Mégaconcert de clôture à Ndioum",
+                    venue: "Ndioum",
+                    period: "Soirée · Clôture",
+                    desc: "Grande soirée de clôture avec Demba Guissé, Carlou D, Africa Star, Ngaaka Blindé, Ngatamaaré et invités.",
+                  },
                 ],
               },
             ];
-            const currentDay = daysSchedule[activeDay] ?? daysSchedule[0];
+
+            const currentDay = detailedDays[activeDay] ?? detailedDays[0];
+
             return (
-              <div className="mt-10 bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-xl">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border">
+              <div className="bg-card border border-border rounded-3xl p-6 sm:p-10 shadow-xl">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-border">
                   <div>
-                    <span className="text-[11px] font-extrabold uppercase tracking-[0.28em] text-primary block mb-1">
-                      04 · 05 · 06 Décembre 2026
+                    <span className="text-xs font-extrabold uppercase tracking-[0.3em] text-primary block mb-1.5">
+                      Jour après jour
                     </span>
-                    <h3 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight text-foreground">
-                      Temps forts <span className="text-primary">Jour par Jour</span>
+                    <h3 className="font-display text-2xl sm:text-4xl font-black uppercase tracking-tight text-foreground">
+                      Le programme <span className="text-primary">détaillé</span>
                     </h3>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
-                    {daysSchedule.map((day, idx) => {
+                  {/* Sélecteur de dates : Vendredi 04 déc. | Samedi 05 déc. | Dimanche 06 déc. */}
+                  <div className="grid grid-cols-3 gap-2.5 sm:gap-3 w-full lg:w-auto">
+                    {detailedDays.map((d, idx) => {
                       const active = idx === activeDay;
                       return (
                         <button
-                          key={day.dateBadge}
+                          key={d.dayNum}
                           type="button"
                           onClick={() => setActiveDay(idx)}
-                          className={`px-4 py-2.5 rounded-2xl text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer border ${
+                          className={`px-4 py-3 sm:px-6 rounded-2xl text-center transition-all cursor-pointer border ${
                             active
-                              ? "bg-[#04111f] text-sky-300 border-sky-400 shadow-lg shadow-sky-500/15"
+                              ? "bg-[#04111f] text-white border-sky-400 shadow-lg shadow-sky-500/20"
                               : "bg-muted/40 text-muted-foreground border-border hover:border-primary/40 hover:text-foreground"
                           }`}
                         >
-                          <span className="block text-[10px] opacity-80">{day.dateBadge}</span>
-                          <span>{day.label}</span>
+                          <span
+                            className={`block text-[10px] font-bold uppercase tracking-widest ${
+                              active ? "text-sky-300" : "opacity-75"
+                            }`}
+                          >
+                            {d.dayName}
+                          </span>
+                          <span className="font-display text-2xl sm:text-3xl font-black leading-tight block">
+                            {d.dayNum}
+                          </span>
+                          <span className="block text-[10px] uppercase tracking-widest opacity-75">
+                            {d.month}
+                          </span>
                         </button>
                       );
                     })}
@@ -1499,51 +1684,140 @@ function BluesDuFleuve() {
 
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={currentDay.dateBadge}
+                    key={currentDay.headerLabel}
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -12 }}
                     transition={{ duration: 0.25 }}
-                    className="pt-6 space-y-5"
+                    className="pt-8"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h4 className="font-display text-xl sm:text-2xl font-bold text-foreground">
-                          {currentDay.title}
-                        </h4>
-                        <p className="text-xs uppercase tracking-widest text-primary font-bold flex items-center gap-1.5 mt-1">
-                          <MapPin size={13} />
-                          <span>{currentDay.location}</span>
-                        </p>
-                      </div>
-                      <span className="text-xs text-muted-foreground font-serif italic">
-                        {t(
-                          "festival.dayScheduleNote",
-                          "Les horaires détaillés et artistes invités sont actualisés en continu.",
-                        )}
+                    <div className="mb-8">
+                      <span className="inline-block px-3.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-extrabold uppercase tracking-widest mb-2">
+                        {currentDay.headerLabel}
                       </span>
+                      <h4 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight text-foreground">
+                        {currentDay.title}
+                      </h4>
+                      <p className="text-sm sm:text-base text-muted-foreground font-serif mt-1">
+                        {currentDay.subtitle}
+                      </p>
                     </div>
 
-                    <div className="grid md:grid-cols-3 gap-4">
-                      {currentDay.events.map((ev, i) => (
-                        <div
-                          key={ev}
-                          className="p-4 sm:p-5 rounded-2xl bg-muted/35 border border-border/70 flex items-start gap-3.5"
-                        >
-                          <span className="w-7 h-7 rounded-full bg-primary text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
-                            0{i + 1}
-                          </span>
-                          <p className="text-sm sm:text-base font-medium text-foreground leading-snug">
-                            {ev}
-                          </p>
-                        </div>
-                      ))}
+                    {/* Timeline Horaire */}
+                    <div className="space-y-4">
+                      {currentDay.slots.map((slot, sIdx) => {
+                        const isNight = slot.period.startsWith("Soirée");
+                        return (
+                          <div
+                            key={`${slot.time}-${slot.title}-${sIdx}`}
+                            className={`rounded-2xl p-5 sm:p-6 border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                              isNight
+                                ? "bg-[#04111f] text-white border-sky-400/30 shadow-md"
+                                : "bg-muted/35 text-foreground border-border/80"
+                            }`}
+                          >
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+                              <div className="flex items-center gap-3 shrink-0 sm:w-28">
+                                <Clock
+                                  size={16}
+                                  className={isNight ? "text-sky-400" : "text-primary"}
+                                />
+                                <span
+                                  className={`font-display text-xl sm:text-2xl font-black ${
+                                    isNight ? "text-sky-300" : "text-primary"
+                                  }`}
+                                >
+                                  {slot.time}
+                                </span>
+                              </div>
+
+                              <div>
+                                <div className="flex flex-wrap items-center gap-2 mb-1">
+                                  <h5 className="font-display text-base sm:text-lg font-bold">
+                                    {slot.title}
+                                  </h5>
+                                  {isNight && (
+                                    <span className="px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[10px] font-extrabold uppercase tracking-wider">
+                                      {slot.period}
+                                    </span>
+                                  )}
+                                </div>
+                                <p
+                                  className={`text-xs sm:text-sm font-serif leading-relaxed ${
+                                    isNight ? "text-white/75" : "text-muted-foreground"
+                                  }`}
+                                >
+                                  {slot.desc}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="shrink-0 self-start sm:self-center">
+                              <span
+                                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider ${
+                                  isNight
+                                    ? "bg-white/10 text-white border border-white/15"
+                                    : "bg-card text-primary border border-primary/20"
+                                }`}
+                              >
+                                <MapPin size={12} />
+                                {slot.venue}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </motion.div>
                 </AnimatePresence>
               </div>
             );
           })()}
+
+          {/* ──── L'AMBIANCE : CE QUI VOUS ATTEND ──── */}
+          <div className="mt-14 rounded-3xl bg-[#04111f] text-white border border-sky-400/25 p-6 sm:p-10 shadow-xl">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <div>
+                <span className="text-xs font-extrabold uppercase tracking-[0.3em] text-sky-300 block mb-1">
+                  L&apos;ambiance
+                </span>
+                <h3 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight">
+                  Ce qui vous <span className="text-sky-400">attend</span>
+                </h3>
+                <p className="text-sm sm:text-base text-white/75 font-serif mt-1">
+                  Régates, danses, masques et grands concerts : le Fouta vibre au rythme du fleuve.
+                </p>
+              </div>
+              <span className="text-[11px] uppercase tracking-widest text-sky-300/80 font-bold">
+                Photos des éditions précédentes · Global Image
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+              {[
+                { src: "/gal10.webp", caption: "Troupe en tenues colorées au bord du fleuve" },
+                { src: "/gal19.webp", caption: "Baaba Maal et la ferveur du fleuve" },
+                { src: "/gal14.webp", caption: "Équipe de pagayeurs pendant les régates" },
+                { src: "/gal12.webp", caption: "Danseuses en tenue traditionnelle" },
+                { src: "/gal16.webp", caption: "Festivalières en tenue traditionnelle" },
+              ].map((shot) => (
+                <div
+                  key={shot.caption}
+                  className="group relative rounded-2xl overflow-hidden border border-white/12 bg-black aspect-4/5"
+                >
+                  <img
+                    src={shot.src}
+                    alt={shot.caption}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/90 via-[#04111f]/20 to-transparent flex items-end p-3.5">
+                    <p className="text-xs font-medium text-white/95 leading-snug">{shot.caption}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1740,6 +2014,98 @@ function BluesDuFleuve() {
               </motion.article>
             </AnimatePresence>
           </div>
+
+          {/* ──── ÉGALEMENT À L'AFFICHE EN 2026 (SANS PHOTO REQUISE · STYLE AFFICHE DE FESTIVAL) ──── */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.6 }}
+            className="mt-12 rounded-3xl border border-sky-400/25 bg-white/[0.04] backdrop-blur-xl p-6 sm:p-8 lg:p-10"
+          >
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-white/10 mb-7">
+              <div>
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.28em] text-sky-300 block mb-1.5">
+                  Scènes de Podor &amp; Ndioum · 04 au 06 Décembre
+                </span>
+                <h3 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
+                  Également à l&apos;affiche <span className="text-sky-400">cette année</span>
+                </h3>
+              </div>
+              <span className="text-xs text-white/65 font-serif italic">
+                Mégaconcerts nocturnes · Talents urbains, orchestres &amp; voix de
+                l&apos;intégration
+              </span>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {[
+                {
+                  name: "DIP Doundou Guiss",
+                  stage: "Mégaconcert · Terrain HLM Podor",
+                  day: "Sam. 05 Déc",
+                },
+                {
+                  name: "Carlou D",
+                  stage: "Mégaconcert de Clôture · Ndioum",
+                  day: "Dim. 06 Déc",
+                },
+                {
+                  name: "Ngaaka Blindé",
+                  stage: "Mégaconcert de Clôture · Ndioum",
+                  day: "Dim. 06 Déc",
+                },
+                {
+                  name: "Africa Star",
+                  stage: "Le Village (Podor) & Clôture Ndioum",
+                  day: "Ven. 04 & Dim. 06",
+                },
+                {
+                  name: "Ensemble Lyrique Traditionnel",
+                  stage: "Mégaconcert · Stade de Ndioum",
+                  day: "Sam. 05 Déc",
+                },
+                {
+                  name: "Bakhaw & VJ",
+                  stage: "Mégaconcert · Terrain HLM Podor",
+                  day: "Sam. 05 Déc",
+                },
+                {
+                  name: "Ngatamaaré & Musiciens du Terroir",
+                  stage: "Stade & Clôture · Ndioum",
+                  day: "Sam. 05 & Dim. 06",
+                },
+                {
+                  name: "Voix du Mali, de Guinée & Mauritanie",
+                  stage: "Concert de l'Intégration · Podor",
+                  day: "Dim. 06 Déc",
+                },
+                {
+                  name: "Talents Urbains de la Vallée",
+                  stage: "Scène Ouverte · Le Quai de Podor",
+                  day: "Ven. 04 Déc",
+                },
+              ].map((guest) => (
+                <div
+                  key={guest.name}
+                  className="group rounded-2xl border border-white/12 bg-[#04111f]/70 hover:bg-sky-500/12 hover:border-sky-400/45 p-4 sm:p-5 transition-all flex flex-col justify-between gap-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <h4 className="font-display text-lg sm:text-xl font-bold text-white group-hover:text-sky-300 transition-colors leading-snug">
+                      {guest.name}
+                    </h4>
+                    <span className="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+                      {guest.day}
+                    </span>
+                  </div>
+                  <p className="text-xs text-white/65 flex items-center gap-1.5">
+                    <Music2 size={12} className="text-sky-400 shrink-0" />
+                    <span className="truncate">{guest.stage}</span>
+                  </p>
+                </div>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </section>
 
@@ -2313,6 +2679,57 @@ function BluesDuFleuve() {
                     {selectedArtist.desc}
                   </p>
                 </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ──────────────────── MODALE BANDE-ANNONCE OFFICIELLE 2026 ──────────────────── */}
+      <AnimatePresence>
+        {trailerOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setTrailerOpen(false)}
+            className="fixed inset-0 z-100 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
+            role="dialog"
+            aria-modal="true"
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.94, opacity: 0, y: 20 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-4xl rounded-3xl overflow-hidden border border-sky-400/35 bg-[#04111f] shadow-2xl"
+            >
+              <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between text-white">
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-sky-300 block">
+                    Bande-Annonce Officielle · 18ème Édition
+                  </span>
+                  <h3 className="font-display text-base sm:text-lg font-bold">
+                    Les Blues du Fleuve 2026 — Podor &amp; Ndioum
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setTrailerOpen(false)}
+                  aria-label="Fermer la bande-annonce"
+                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="aspect-video w-full bg-black relative">
+                <iframe
+                  className="absolute inset-0 w-full h-full border-0"
+                  src="https://www.youtube.com/embed/YPC6-s_Bxw8?autoplay=1&rel=0"
+                  title="Bande-Annonce Officielle — Les Blues du Fleuve 2026"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
               </div>
             </motion.div>
           </motion.div>

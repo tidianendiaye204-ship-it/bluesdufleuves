@@ -70,6 +70,10 @@ export const piliers = [
 
 export const videos = [
   {
+    title: "Bande-Annonce Officielle — Les Blues du Fleuve 2026 (18ème édition)",
+    id: "YPC6-s_Bxw8",
+  },
+  {
     title: "Les Blues du Fleuve — Présentation du Festival 2026",
     id: "mzXLB9vo8CQ",
   },
