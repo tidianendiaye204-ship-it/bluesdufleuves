@@ -23,7 +23,6 @@ import {
   Shield,
   Crown,
   Diamond,
-  Ticket,
   Clock,
   ExternalLink,
   Download,
@@ -133,11 +132,11 @@ function BluesDuFleuve() {
       motto: "Célébrer l'héritage musical et spirituel de la Vallée du Fleuve",
     },
     {
-      badge: "Avant-Première · 27 Nov 2026",
-      subtitle: "Théâtre National Daniel Sorano · Dakar",
-      title: "En route vers les Blues",
-      desc: "Grand concert de lancement avec Baaba Maal & l'Ensemble Lyrique Traditionnel en co-production avec MARVA Group.",
-      img: "/en-route-blues-du-fleuve.webp",
+      badge: "Fouta Toro · Unité des Peuples",
+      subtitle: "Sénégal · Mauritanie · Mali · Guinée",
+      title: "Un Fleuve, Quatre Pays",
+      desc: "Le seul festival d'intégration d'Afrique de l'Ouest réunit les peuples riverains autour de la musique, de la culture et de la solidarité.",
+      img: "/gal10.webp",
       bgImg: "/gal10.webp",
       pos: "center",
       word: "SOLIDARITÉ",
@@ -401,27 +400,31 @@ function BluesDuFleuve() {
             >
               <MagneticButton>
                 <a
-                  href="https://events.in-tickets-sn.com/evenements/les-blues-du-fleuves"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#programme"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById("programme")?.scrollIntoView({ behavior: "smooth" });
+                  }}
                   className="inline-flex items-center justify-center gap-2.5 w-full sm:w-fit bg-sky-500 hover:bg-sky-400 px-7 py-4 rounded-full text-white font-black uppercase tracking-[0.18em] text-xs shadow-[0_12px_35px_rgba(14,165,233,0.4)] transition-all"
                 >
-                  <Ticket size={16} className="shrink-0" />
-                  <span>Acheter Ticket · 27 Nov (Sorano)</span>
-                  <ExternalLink size={14} className="shrink-0" />
+                  <Calendar size={16} className="shrink-0" />
+                  <span>{t("festival.viewProgram")}</span>
+                  <ArrowRight size={15} className="shrink-0" />
                 </a>
               </MagneticButton>
 
               <MagneticButton>
                 <a
-                  href="#en-route"
+                  href="#infos-pratiques"
                   onClick={(e) => {
                     e.preventDefault();
-                    document.getElementById("en-route")?.scrollIntoView({ behavior: "smooth" });
+                    document.getElementById("infos-pratiques")?.scrollIntoView({
+                      behavior: "smooth",
+                    });
                   }}
                   className="inline-flex items-center justify-center gap-2 w-full sm:w-fit px-7 py-4 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-xl border border-white/25 text-white font-bold uppercase tracking-[0.18em] text-xs transition-all"
                 >
-                  <span>Découvrir le Parcours 2026</span>
+                  <span>{t("festival.practicalTitle1", "Venir à")} Podor & Ndioum</span>
                   <ArrowRight size={15} className="shrink-0" />
                 </a>
               </MagneticButton>
@@ -440,7 +443,7 @@ function BluesDuFleuve() {
           </div>
         </div>
 
-        {/* ── DOCK DE VERRE FLOTTANT : LA ROUTE DU FLEUVE (3 ESCALES) + COMPTE À REBOURS ── */}
+        {/* ── DOCK DE VERRE FLOTTANT : LA ROUTE DU FLEUVE (2 ESCALES) + COMPTE À REBOURS ── */}
         <div className="container-page pb-10 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 28 }}
@@ -449,29 +452,22 @@ function BluesDuFleuve() {
             className="rounded-3xl border border-white/15 bg-[#04111f]/75 backdrop-blur-2xl p-4 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.65)]"
           >
             <div className="grid lg:grid-cols-12 gap-5 lg:gap-6 items-center">
-              {/* Les 3 escales fluviales animées (7 cols) */}
-              <div className="lg:col-span-7 grid sm:grid-cols-3 gap-3 relative">
+              {/* Les 2 escales fluviales animées (7 cols) */}
+              <div className="lg:col-span-7 grid sm:grid-cols-2 gap-3 relative">
                 {[
                   {
                     step: "Escale 01",
-                    city: "Dakar · Sorano",
-                    date: "27 Nov 2026 · 21h",
-                    sub: "Concert d'Ouverture",
-                    href: "#en-route",
-                  },
-                  {
-                    step: "Escale 02",
                     city: "Ndioum",
                     date: "04–06 Déc 2026",
                     sub: "Ville Hôte 18e Édition",
                     href: "#presentation-podor",
                   },
                   {
-                    step: "Escale 03",
+                    step: "Escale 02",
                     city: "Podor · Le Quai",
                     date: "04–06 Déc 2026",
                     sub: "Berceau Historique",
-                    href: "#billetterie",
+                    href: "#programme",
                   },
                 ].map((escale, idx) => (
                   <a
@@ -494,7 +490,7 @@ function BluesDuFleuve() {
                     </p>
                     <p className="text-[11px] font-bold text-sky-200 mt-0.5">{escale.date}</p>
                     <p className="text-[11px] text-white/65 font-serif mt-0.5">{escale.sub}</p>
-                    {idx < 2 && (
+                    {idx < 1 && (
                       <ChevronRight
                         size={14}
                         className="hidden sm:block absolute -right-2.5 top-1/2 -translate-y-1/2 text-sky-400/60 z-10"
@@ -529,7 +525,6 @@ function BluesDuFleuve() {
                 "FESTIVAL INTERNATIONAL LES BLUES DU FLEUVE",
                 "18ÈME ÉDITION · 04 AU 06 DÉCEMBRE 2026",
                 "PODOR & NDIOUM · VALLÉE DU FLEUVE SÉNÉGAL",
-                "AVANT-PREMIÈRE : 27 NOVEMBRE 2026 AU THÉÂTRE DANIEL SORANO",
                 "CO-PRODUCTION MARVA GROUP & BAABA MAAL",
                 "CULTURE · SÉCURITÉ · ENVIRONNEMENT · SOLIDARITÉ",
               ].map((item) => (
@@ -545,264 +540,6 @@ function BluesDuFleuve() {
           ))}
         </motion.div>
       </div>
-
-      {/* ──────────────────── EN ROUTE VERS LES BLUES DU FLEUVE (SORANO & MARVA GROUP) ──────────────────── */}
-      <section
-        id="en-route"
-        className="relative border-b border-border bg-linear-to-b from-[#06182c] via-[#092340] to-background text-white overflow-hidden"
-      >
-        <div className="absolute -top-24 left-1/4 w-[28rem] h-[28rem] bg-sky-500/15 rounded-full blur-[130px] pointer-events-none" />
-        <div className="absolute bottom-0 right-1/4 w-[26rem] h-[26rem] bg-primary/20 rounded-full blur-[130px] pointer-events-none" />
-
-        <div className="container-page py-16 md:py-24 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="flex flex-col items-center text-center mb-12 md:mb-16"
-          >
-            <div className="inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-2 rounded-full border border-sky-400/35 bg-sky-500/10 backdrop-blur-md mb-5">
-              <Sparkles size={14} className="text-sky-300 shrink-0" />
-              <span className="text-[11px] sm:text-xs uppercase tracking-[0.25em] text-sky-200 font-extrabold">
-                {t("festival.enRoutePartnership")}
-              </span>
-            </div>
-
-            <h2 className="luxury-text text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black uppercase tracking-tighter leading-none mb-4">
-              {t("festival.enRouteTitle1")}{" "}
-              <span className="text-sky-300">{t("festival.enRouteTitle2")}</span>
-            </h2>
-            <p className="text-base md:text-lg text-white/80 font-serif max-w-2xl mx-auto leading-relaxed">
-              {t("festival.enRouteSubtitle")}
-            </p>
-          </motion.div>
-
-          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* LEFT COLUMN (5 cols) — Official Poster + MARVA Group Card */}
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-              className="lg:col-span-5 flex flex-col gap-5"
-            >
-              <div
-                onClick={() => openLightbox(0)}
-                className="group relative rounded-3xl overflow-hidden border border-sky-400/30 bg-black/50 shadow-[0_20px_60px_rgba(0,0,0,0.55)] cursor-pointer transition-all duration-500 hover:border-sky-300/70"
-              >
-                <div className="aspect-4/5 w-full relative overflow-hidden">
-                  <OptimizedImage
-                    src="/en-route-blues-du-fleuve.webp"
-                    alt="Affiche officielle En route vers les Blues du Fleuve — Baaba Maal au Théâtre National Daniel Sorano"
-                    className="w-full h-full transition-transform duration-700 group-hover:scale-105"
-                    objectFit="cover"
-                    objectPosition="center"
-                  />
-                  <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-sky-300 flex items-center gap-2">
-                      <Zap size={14} />
-                      {t("festival.enRouteZoomPoster")}
-                    </span>
-                  </div>
-                </div>
-                <div className="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-[#04111f]/85 backdrop-blur-md border border-sky-400/40 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-sky-400 animate-ping" />
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-sky-200">
-                    {t("festival.enRouteBadge")}
-                  </span>
-                </div>
-              </div>
-
-              {/* MARVA GROUP — Strategic Partner Spotlight Card */}
-              <div className="relative rounded-2xl p-5 border border-sky-400/30 bg-white/[0.06] backdrop-blur-md overflow-hidden">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/25">
-                    <Diamond size={22} />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-sky-300 block">
-                      {t("festival.enRouteMarvaBadge")}
-                    </span>
-                    <h3 className="font-display text-lg font-black uppercase tracking-wider text-white mt-0.5">
-                      MARVA GROUP &amp; THÉÂTRE DANIEL SORANO
-                    </h3>
-                    <p className="text-xs text-white/75 font-serif mt-1 leading-relaxed">
-                      {t("festival.enRouteMarvaDesc")}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* RIGHT COLUMN (7 cols) — Featured YouTube Video + Key Info + Ticketing */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: 0.1 }}
-              className="lg:col-span-7 flex flex-col gap-6"
-            >
-              <div className="rounded-3xl overflow-hidden border border-white/15 bg-[#04111f]/85 backdrop-blur-xl shadow-2xl">
-                <div className="px-5 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-white/[0.03]">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center">
-                      <Play size={14} className="text-sky-300" fill="currentColor" />
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300">
-                        {t("festival.enRouteVideoBadge")}
-                      </p>
-                      <h3 className="font-display text-sm sm:text-base font-bold text-white">
-                        {t("festival.enRouteVideoTitle")}
-                      </h3>
-                    </div>
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 text-[10px] font-bold uppercase tracking-wider">
-                    Vidéo Officielle
-                  </span>
-                </div>
-
-                <div className="aspect-video w-full bg-black relative">
-                  <iframe
-                    className="w-full h-full"
-                    src="https://www.youtube-nocookie.com/embed/mzXLB9vo8CQ?rel=0&modestbranding=1"
-                    title="En route vers les Blues du Fleuve — Présentation officielle"
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                  />
-                </div>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="rounded-2xl p-5 border border-white/10 bg-[#04111f]/70 backdrop-blur-md flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0 text-sky-300">
-                    <Calendar size={18} />
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-white/60">
-                      {t("festival.enRouteDateLabel")}
-                    </p>
-                    <p className="font-display text-sm sm:text-base font-bold text-white mt-0.5">
-                      {t("festival.enRouteDateValue")}
-                    </p>
-                    <p className="text-xs text-sky-300 font-semibold mt-1">
-                      Baaba Maal · {t("festival.enRouteEnsemble")}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="rounded-2xl p-5 border border-white/10 bg-[#04111f]/70 backdrop-blur-md flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0 text-sky-300">
-                    <MapPin size={18} />
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-white/60">
-                      {t("festival.enRouteVenueLabel")}
-                    </p>
-                    <p className="font-display text-sm sm:text-base font-bold text-white mt-0.5">
-                      {t("festival.enRouteVenueValue")}
-                    </p>
-                    <p className="text-xs text-white/70 mt-1">Grande soirée de lancement à Dakar</p>
-                  </div>
-                </div>
-
-                <div className="sm:col-span-2 rounded-2xl p-5 border border-sky-400/25 bg-[#04111f]/75 backdrop-blur-md flex items-center gap-4">
-                  <div className="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center shrink-0 text-sky-300">
-                    <Award size={20} />
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-sky-300">
-                      {t("festival.enRoutePatronLabel")}
-                    </p>
-                    <p className="font-display text-base sm:text-lg font-bold text-white mt-0.5">
-                      {t("festival.enRoutePatronValue")}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-2xl p-5 sm:p-6 border border-white/15 bg-[#04111f]/80 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                <div className="flex flex-wrap items-center gap-6">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-white/60 block">
-                      {t("festival.enRouteStandard")}
-                    </span>
-                    <span className="font-display text-xl sm:text-2xl font-black text-white">
-                      10.000 <span className="text-xs font-bold text-sky-300">FCFA</span>
-                    </span>
-                  </div>
-                  <div className="h-8 w-px bg-white/15 hidden sm:block" />
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-sky-300 block">
-                      {t("festival.enRouteVip")}
-                    </span>
-                    <span className="font-display text-xl sm:text-2xl font-black text-sky-300">
-                      20.000 <span className="text-xs font-bold text-white">FCFA</span>
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href="https://events.in-tickets-sn.com/evenements/les-blues-du-fleuves"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full font-bold uppercase tracking-widest text-xs text-white bg-sky-500 hover:bg-sky-400 transition-all shadow-lg shadow-sky-500/25 shrink-0"
-                  >
-                    <Ticket size={15} />
-                    <span>Acheter mon ticket (27 Nov)</span>
-                    <ExternalLink size={14} />
-                  </a>
-                  <Link
-                    to="/billetterie"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full font-bold uppercase tracking-widest text-xs text-white/90 bg-white/10 hover:bg-white/20 border border-white/20 transition-all shrink-0"
-                  >
-                    <span>QR &amp; Détails</span>
-                  </Link>
-                </div>
-              </div>
-
-              {/* Carte QR Code Officiel IN-TICKETS */}
-              <div className="rounded-2xl p-4 sm:p-5 border border-sky-400/25 bg-white/[0.04] backdrop-blur-md flex flex-col sm:flex-row items-center gap-4">
-                <a
-                  href="https://events.in-tickets-sn.com/evenements/les-blues-du-fleuves"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-24 sm:w-28 aspect-4/5 rounded-xl overflow-hidden border border-white/20 shrink-0 shadow-lg hover:scale-105 transition-transform"
-                >
-                  <img
-                    src="/en-route-qr-sorano.jpg"
-                    alt="QR Code Billetterie Officielle — En route vers les Blues du Fleuve (27 Nov 2026)"
-                    className="w-full h-full object-cover"
-                  />
-                </a>
-                <div className="text-center sm:text-left">
-                  <span className="text-[10px] font-black uppercase tracking-[0.22em] text-sky-300 block">
-                    Billetterie Officielle · IN-TICKETS
-                  </span>
-                  <h4 className="font-display text-base sm:text-lg font-bold text-white mt-0.5">
-                    Scannez le QR Code ou réservez en ligne
-                  </h4>
-                  <p className="text-xs text-white/75 font-serif mt-1">
-                    Vendredi 27 novembre 2026 à 21h00 au Théâtre National Daniel Sorano (Dakar).
-                  </p>
-                  <a
-                    href="https://events.in-tickets-sn.com/evenements/les-blues-du-fleuves"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-sky-300 hover:text-white underline underline-offset-4 transition-colors"
-                  >
-                    <span>events.in-tickets-sn.com/evenements/les-blues-du-fleuves</span>
-                    <ExternalLink size={12} />
-                  </a>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
 
       {/* ──────────────────── LES RIVES DE L'HARMONIE : SLIDER INTERACTIF (STYLE BOKK | JANG | LIGEEY) ──────────────────── */}
       <section className="relative border-b border-border bg-background overflow-hidden">
@@ -1275,7 +1012,7 @@ function BluesDuFleuve() {
                       {
                         icon: Music2,
                         label: t("festival.activity1"),
-                        desc: "Soirées de gala au Théâtre Daniel Sorano puis grands concerts populaires à Podor et Ndioum.",
+                        desc: "Grands concerts populaires sur les berges du fleuve à Podor et Ndioum, avec Baaba Maal et les voix du Fouta.",
                         img: "/gal19.webp",
                       },
                       {
@@ -1575,9 +1312,9 @@ function BluesDuFleuve() {
         </div>
       </section>
 
-      {/* ──────────────────── PROGRAMME & BILLETTERIE ──────────────────── */}
+      {/* ──────────────────── PROGRAMME OFFICIEL ──────────────────── */}
       <section
-        id="billetterie"
+        id="programme"
         className="relative border-b border-border bg-muted/20 overflow-hidden"
       >
         <div className="container-page py-24 relative z-10">
@@ -1595,130 +1332,15 @@ function BluesDuFleuve() {
               </span>
             </div>
             <h2 className="luxury-text text-4xl md:text-6xl lg:text-7xl font-black text-foreground uppercase tracking-tighter mb-4">
-              {t("festival.programAndTickets")}{" "}
-              <span className="text-primary">{t("festival.ticketing")}</span>
+              Programme <span className="text-primary">2026</span>
             </h2>
             <p className="text-lg text-muted-foreground font-serif max-w-2xl mx-auto">
               {t("festival.programDesc")}
             </p>
           </motion.div>
 
-          <div className="grid lg:grid-cols-2 gap-6 sm:gap-8">
-            {/* Acte I : En route vers les Blues du Fleuve — Dakar (Sorano) */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="relative rounded-3xl border border-primary/30 bg-card p-6 sm:p-10 shadow-xl flex flex-col justify-between overflow-hidden"
-            >
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary text-white text-xs font-extrabold uppercase tracking-wider">
-                    <Sparkles size={13} /> Acte I · Avant-Première Dakar
-                  </span>
-                  <span className="text-xs font-bold uppercase tracking-widest text-primary">
-                    Avec MARVA Group
-                  </span>
-                </div>
-
-                <h3 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight text-foreground mb-2">
-                  En route vers les <span className="text-primary">Blues du Fleuve</span>
-                </h3>
-                <p className="text-sm text-muted-foreground font-serif mb-6">
-                  Grand concert de lancement avec <strong>Baaba Maal</strong> &amp; l&apos;Ensemble
-                  Lyrique Traditionnel au Théâtre National Daniel Sorano.
-                </p>
-
-                <div className="space-y-3 mb-6">
-                  <div className="flex items-center gap-3 text-sm text-foreground">
-                    <Calendar size={16} className="text-primary shrink-0" />
-                    <span className="font-semibold">Vendredi 27 Novembre 2026</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-foreground">
-                    <Clock size={16} className="text-primary shrink-0" />
-                    <span>21h00 précises</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-foreground">
-                    <MapPin size={16} className="text-primary shrink-0" />
-                    <span>Théâtre National Daniel Sorano, Dakar</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-5 border-t border-border/80 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    <div>
-                      <span className="text-[10px] uppercase tracking-wider text-muted-foreground block font-bold">
-                        Entrée Unique
-                      </span>
-                      <span className="font-display text-lg font-black text-foreground">
-                        10.000 FCFA
-                      </span>
-                    </div>
-                    <div className="h-6 w-px bg-border" />
-                    <div>
-                      <span className="text-[10px] uppercase tracking-wider text-primary block font-bold">
-                        VIP
-                      </span>
-                      <span className="font-display text-lg font-black text-primary">
-                        20.000 FCFA
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <a
-                      href="https://events.in-tickets-sn.com/evenements/les-blues-du-fleuves"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-white text-xs font-bold uppercase tracking-wider hover:bg-primary/90 transition-colors"
-                    >
-                      <Ticket size={13} />
-                      <span>Acheter sur IN-TICKETS</span>
-                      <ExternalLink size={12} />
-                    </a>
-                    <a
-                      href="#en-route"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        document.getElementById("en-route")?.scrollIntoView({ behavior: "smooth" });
-                      }}
-                      className="text-xs font-bold uppercase tracking-wider text-primary hover:underline flex items-center gap-1"
-                    >
-                      Voir l&apos;affiche &amp; QR <ChevronRight size={14} />
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      downloadIcsFile(
-                        FESTIVAL_CALENDAR_EVENTS.sorano,
-                        "blues-du-fleuve-sorano-27-nov-2026.ics",
-                      )
-                    }
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-muted/40 hover:border-primary/40 hover:text-primary text-[11px] font-bold uppercase tracking-wider transition cursor-pointer"
-                  >
-                    <Download size={12} />
-                    <span>{t("festival.calendarIcs", "Agenda (.ics)")}</span>
-                  </button>
-                  <a
-                    href={buildGoogleCalendarUrl(FESTIVAL_CALENDAR_EVENTS.sorano)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-muted/40 hover:border-primary/40 hover:text-primary text-[11px] font-bold uppercase tracking-wider transition"
-                  >
-                    <Calendar size={12} />
-                    <span>{t("festival.calendarGoogle", "Google Agenda")}</span>
-                  </a>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Acte II : Le Festival à Podor & Ndioum */}
+          <div className="max-w-3xl mx-auto">
+            {/* Le Festival à Podor & Ndioum */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -1729,7 +1351,7 @@ function BluesDuFleuve() {
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
                   <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary text-xs font-extrabold uppercase tracking-wider">
-                    <Calendar size={13} /> Acte II · 18ème Édition
+                    <Calendar size={13} /> 18ème Édition
                   </span>
                   <span className="text-xs font-bold uppercase tracking-widest text-primary">
                     {FESTIVAL_CONFIG.dateTexte}
@@ -1762,20 +1384,8 @@ function BluesDuFleuve() {
                 </div>
               </div>
 
-              <div className="pt-5 border-t border-border/80 space-y-4">
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Pass 3 Jours &amp; Pass VIP
-                  </span>
-                  <Link
-                    to="/billetterie"
-                    className="text-xs font-bold uppercase tracking-wider text-primary hover:underline flex items-center gap-1"
-                  >
-                    Accéder à la billetterie <ChevronRight size={14} />
-                  </Link>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
+              <div className="pt-5 border-t border-border/80 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() =>
@@ -1799,6 +1409,18 @@ function BluesDuFleuve() {
                     <span>{t("festival.calendarGoogle", "Google Agenda")}</span>
                   </a>
                 </div>
+                <a
+                  href="#infos-pratiques"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document
+                      .getElementById("infos-pratiques")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="text-xs font-bold uppercase tracking-wider text-primary hover:underline flex items-center gap-1"
+                >
+                  Infos pratiques <ChevronRight size={14} />
+                </a>
               </div>
             </motion.div>
           </div>
@@ -1922,32 +1544,6 @@ function BluesDuFleuve() {
               </div>
             );
           })()}
-
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="mt-14 text-center"
-          >
-            <div className="inline-flex flex-col items-center gap-4">
-              <MagneticButton>
-                <Link
-                  to="/billetterie"
-                  className="group relative inline-flex items-center gap-3 px-10 py-5 rounded-full font-bold uppercase tracking-widest text-sm bg-primary text-white hover:bg-primary/90 transition-all duration-300 shadow-xl shadow-primary/25"
-                >
-                  <span className="relative z-10">{t("festival.bookPass")}</span>
-                  <ArrowRight
-                    size={16}
-                    className="relative z-10 group-hover:translate-x-1 transition-transform"
-                  />
-                </Link>
-              </MagneticButton>
-              <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                {t("festival.comingSoon")}
-              </p>
-            </div>
-          </motion.div>
         </div>
       </section>
 
@@ -2561,21 +2157,14 @@ function BluesDuFleuve() {
           </motion.div>
 
           {/* Partenaires Stratégiques (MARVA Group, Sorano, Ndioum) */}
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
+          <div className="grid md:grid-cols-2 gap-6 mb-12 max-w-4xl mx-auto">
             {[
               {
                 name: "MARVA GROUP",
                 role: "Partenaire Officiel & Co-Producteur",
-                desc: "Co-organisateur de l'événement « En route vers les Blues du Fleuve »",
+                desc: "Partenaire stratégique et co-producteur de la 18ème édition du festival",
                 icon: Diamond,
                 highlight: true,
-              },
-              {
-                name: "THÉÂTRE DANIEL SORANO",
-                role: "Partenaire Culturel Officiel",
-                desc: "Scène nationale d'accueil du grand concert d'avant-première à Dakar",
-                icon: Sparkles,
-                highlight: false,
               },
               {
                 name: "MAIRIE DE NDIOUM",
@@ -2647,7 +2236,6 @@ function BluesDuFleuve() {
               <div key={dup} className="flex gap-6">
                 {[
                   { name: "MARVA GROUP", icon: Diamond },
-                  { name: "THÉÂTRE DANIEL SORANO", icon: Sparkles },
                   { name: "MAIRIE DE NDIOUM", icon: Award },
                   { name: "MAIRIE DE PODOR", icon: MapPin },
                   { name: "MINISTÈRE DE LA CULTURE", icon: Award },

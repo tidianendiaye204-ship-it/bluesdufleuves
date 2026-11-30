@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Calendar, Share2, Check, Ticket, Compass } from "lucide-react";
+import { ArrowLeft, Calendar, Share2, Check, Compass } from "lucide-react";
 import { useState } from "react";
 import { getArticleBySlugFn } from "@/lib/articles";
 import { createSeoMeta } from "@/lib/seo";
@@ -179,11 +179,11 @@ function ArticleDetailPage() {
           </div>
 
           <Link
-            to="/billetterie"
+            to="/blues-du-fleuve"
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold uppercase tracking-widest shadow-lg shadow-sky-500/20 transition"
           >
-            <Ticket size={14} />
-            <span>Billetterie 2026</span>
+            <Compass size={14} />
+            <span>Festival 2026</span>
           </Link>
         </div>
       </div>

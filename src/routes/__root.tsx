@@ -27,9 +27,6 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 const PWAInstallPrompt = lazy(() =>
   import("@/components/PWAInstallPrompt").then((m) => ({ default: m.PWAInstallPrompt })),
 );
-const FloatingTicketButton = lazy(() =>
-  import("@/components/FloatingTicketButton").then((m) => ({ default: m.FloatingTicketButton })),
-);
 const ImmersiveAudio = lazy(() =>
   import("@/components/ImmersiveAudio").then((m) => ({ default: m.ImmersiveAudio })),
 );
@@ -293,7 +290,6 @@ function RootComponent() {
         {isHydrated && !isAdminRoute && (
           <Suspense fallback={null}>
             <PWAInstallPrompt />
-            <FloatingTicketButton />
             <ImmersiveAudio />
             <Chatbot />
           </Suspense>

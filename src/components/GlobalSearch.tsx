@@ -9,13 +9,13 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { useTranslation } from "react-i18next";
-import { Ticket, Music, GraduationCap, Tv, Compass, Phone } from "lucide-react";
+import { Calendar, Music, GraduationCap, Tv, Compass, Phone } from "lucide-react";
 
 interface SearchEntry {
   id: string;
   title: string;
   subtitle: string;
-  category: "Pages" | "Billetterie & Dates" | "Artistes & Patrimoine" | "Formations & NANN-K";
+  category: "Pages" | "Programme & Infos" | "Artistes & Patrimoine" | "Formations & NANN-K";
   path: string;
   hash?: string;
   externalUrl?: string;
@@ -39,14 +39,6 @@ const SEARCH_INDEX: SearchEntry[] = [
     category: "Pages",
     path: "/blues-du-fleuve",
     keywords: "festival blues du fleuve podor ndioum décembre oumar wade cheikh oumar anne galerie",
-  },
-  {
-    id: "page-billetterie",
-    title: "Billetterie Officielle & QR Code",
-    subtitle: "Tickets Sorano (27 Nov) & Pass Festival Podor/Ndioum",
-    category: "Pages",
-    path: "/billetterie",
-    keywords: "billetterie tickets pass vip réservation prix tarif qr code sorano in-tickets",
   },
   {
     id: "page-formations",
@@ -81,21 +73,21 @@ const SEARCH_INDEX: SearchEntry[] = [
     keywords: "contact téléphone email adresse carte localisation faq",
   },
 
-  // Billetterie & Temps forts
+  // Programme & Infos
   {
-    id: "ticket-sorano",
-    title: "Acheter Ticket Sorano · 27 Novembre 2026 (21h00)",
-    subtitle: "En route vers les Blues du Fleuve · 10.000 FCFA / VIP 20.000 FCFA",
-    category: "Billetterie & Dates",
-    path: "/billetterie",
-    externalUrl: "https://events.in-tickets-sn.com/evenements/les-blues-du-fleuves",
-    keywords: "sorano dakar 27 novembre ticket billet acheter marva group 10000 20000 vip",
+    id: "programme-festival",
+    title: "Programme Jour par Jour · 04 au 06 Décembre 2026",
+    subtitle: "Temps forts à Podor et Ndioum · Concerts, régates & conférences",
+    category: "Programme & Infos",
+    path: "/blues-du-fleuve",
+    hash: "programme",
+    keywords: "programme calendrier dates horaires décembre podor ndioum",
   },
   {
     id: "producer-word",
     title: "Mot du Producteur Exécutif · Oumar Wade",
     subtitle: "Hommage à Birom Diop (Baye Fall) & étape historique à Ndioum",
-    category: "Billetterie & Dates",
+    category: "Programme & Infos",
     path: "/blues-du-fleuve",
     keywords: "oumar wade producteur exécutif mot discours ndioum birom diop baye fall marva",
   },
@@ -103,7 +95,7 @@ const SEARCH_INDEX: SearchEntry[] = [
     id: "practical-guide",
     title: "Venir à Podor & Ndioum · Infos Pratiques, Route & Hébergement",
     subtitle: "Itinéraire RN2 depuis Dakar, logements du Fouta & visite du centre The Village",
-    category: "Billetterie & Dates",
+    category: "Programme & Infos",
     path: "/blues-du-fleuve",
     hash: "infos-pratiques",
     keywords:
@@ -190,7 +182,7 @@ export function GlobalSearch({
   const filteredGroups = useMemo(() => {
     const q = query.trim().toLowerCase();
     const matches = !q
-      ? SEARCH_INDEX.filter((item) => item.category === "Pages" || item.id === "ticket-sorano")
+      ? SEARCH_INDEX.filter((item) => item.category === "Pages" || item.id === "programme-festival")
       : SEARCH_INDEX.filter(
           (item) =>
             item.title.toLowerCase().includes(q) ||
@@ -219,8 +211,8 @@ export function GlobalSearch({
 
   const getCategoryIcon = (category: SearchEntry["category"]) => {
     switch (category) {
-      case "Billetterie & Dates":
-        return <Ticket className="w-4 h-4 text-sky-500 shrink-0" />;
+      case "Programme & Infos":
+        return <Calendar className="w-4 h-4 text-sky-500 shrink-0" />;
       case "Artistes & Patrimoine":
         return <Music className="w-4 h-4 text-primary shrink-0" />;
       case "Formations & NANN-K":
@@ -235,7 +227,7 @@ export function GlobalSearch({
       <CommandInput
         placeholder={t(
           "nav.search_placeholder",
-          "Rechercher une page, un artiste, une formation, un billet...",
+          "Rechercher une page, un artiste, une formation...",
         )}
         value={query}
         onValueChange={setQuery}

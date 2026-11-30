@@ -24,10 +24,10 @@ export function Chatbot() {
 
   const quickQuestions = [
     {
-      label: t("chatbot.q1Label", "🎟️ Ticket 27 Nov (Sorano)"),
+      label: t("chatbot.q1Label", "🎶 Programme & Artistes"),
       query: t(
         "chatbot.q1Query",
-        "Comment acheter un ticket pour le concert du 27 novembre à Sorano ?",
+        "Quel est le programme et quels artistes participent à la 18e édition du festival ?",
       ),
     },
     {

@@ -6,15 +6,7 @@ export interface CalendarEvent {
   endUtc: string;
 }
 
-export const FESTIVAL_CALENDAR_EVENTS: Record<"sorano" | "podorNdioum", CalendarEvent> = {
-  sorano: {
-    title: "En route vers les Blues du Fleuve — Baaba Maal (Sorano)",
-    description:
-      "Grand concert d'avant-première avec Baaba Maal & l'Ensemble Lyrique Traditionnel, co-produit avec MARVA Group. Billetterie officielle : https://events.in-tickets-sn.com/evenements/les-blues-du-fleuves",
-    location: "Théâtre National Daniel Sorano, Dakar, Sénégal",
-    startUtc: "20261127T210000Z",
-    endUtc: "20261127T235900Z",
-  },
+export const FESTIVAL_CALENDAR_EVENTS: Record<"podorNdioum", CalendarEvent> = {
   podorNdioum: {
     title: "Festival Les Blues du Fleuve — 18ème Édition",
     description:

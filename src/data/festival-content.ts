@@ -70,7 +70,7 @@ export const piliers = [
 
 export const videos = [
   {
-    title: "En route vers les Blues du Fleuve — Présentation & Festival 2026",
+    title: "Les Blues du Fleuve — Présentation du Festival 2026",
     id: "mzXLB9vo8CQ",
   },
   { title: "Festival Les Blues du Fleuve", id: "6HaDTK0ICDE" },
@@ -86,13 +86,6 @@ export const videos = [
 ];
 
 export const galleryImages = [
-  {
-    id: 100,
-    src: "/en-route-blues-du-fleuve.webp",
-    alt: "En route vers les Blues du Fleuve — Baaba Maal au Théâtre National Daniel Sorano (27 Novembre 2026)",
-    span: "md:col-span-1 md:row-span-1",
-    objectPosition: "center",
-  },
   {
     id: 16,
     src: "/gal10.webp",

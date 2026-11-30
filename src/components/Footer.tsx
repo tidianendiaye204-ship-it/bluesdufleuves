@@ -9,7 +9,6 @@ import {
   Phone,
   ExternalLink,
   Calendar,
-  Sparkles,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -50,7 +49,6 @@ export function Footer() {
   const navLinks = [
     { to: "/", labelKey: "footer.centerLabel" },
     { to: "/blues-du-fleuve", labelKey: "footer.festivalLabel" },
-    { to: "/billetterie", labelKey: "footer.ticketsLabel" },
     { to: "/nann-k-media", labelKey: "footer.nannkLabel" },
     { to: "/formations", labelKey: "footer.formationsLabel" },
     { to: "/contact", labelKey: "footer.contactLabel" },
@@ -146,20 +144,6 @@ export function Footer() {
               Temps Forts 2026
             </h2>
             <ul className="space-y-3 text-sm">
-              <li>
-                <Link
-                  to="/blues-du-fleuve"
-                  onClick={scrollToTop}
-                  className="block rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 p-3 transition-colors"
-                >
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-sky-300">
-                    <Sparkles size={11} /> 27 Nov 2026
-                  </span>
-                  <span className="mt-1 block text-xs font-semibold text-white">
-                    Théâtre Daniel Sorano
-                  </span>
-                </Link>
-              </li>
               <li>
                 <Link
                   to="/blues-du-fleuve"

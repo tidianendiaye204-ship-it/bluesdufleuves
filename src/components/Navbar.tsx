@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Menu, X, Search, Ticket } from "lucide-react";
+import { Menu, X, Search } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
@@ -181,15 +181,6 @@ export function Navbar() {
                 <ThemeToggle />
               </div>
 
-              {/* CTA Billetterie desktop */}
-              <Link
-                to="/billetterie"
-                className="hidden lg:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-[10px] font-extrabold uppercase tracking-[0.16em] shadow-lg shadow-sky-500/25 transition-all hover:scale-105 whitespace-nowrap"
-              >
-                <Ticket size={13} />
-                <span>{t("nav.tickets", "Billetterie")}</span>
-              </Link>
-
               {/* Hamburger mobile — toujours visible */}
               <button
                 ref={menuButtonRef}
@@ -275,22 +266,6 @@ export function Navbar() {
                     </Link>
                   </motion.div>
                 ))}
-
-                <motion.div
-                  initial={{ opacity: 0, x: 30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.6, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  className="pt-2"
-                >
-                  <Link
-                    to="/billetterie"
-                    onClick={() => setOpen(false)}
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold uppercase tracking-wider text-base shadow-xl shadow-sky-500/30 transition-all"
-                  >
-                    <Ticket size={18} />
-                    <span>{t("nav.tickets", "Billetterie")}</span>
-                  </Link>
-                </motion.div>
               </nav>
 
               {/* Pied du menu mobile */}
