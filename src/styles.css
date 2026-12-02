@@ -360,6 +360,26 @@
     letter-spacing: -0.03em;
     line-height: 1.1;
   }
+
+  /* Masquer la barre de défilement tout en gardant le swipe tactile */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
 /* Base pour le programme */

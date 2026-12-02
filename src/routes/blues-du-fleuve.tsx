@@ -28,7 +28,7 @@ import {
   Download,
   X,
 } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { createSeoMeta, createStructuredData } from "@/lib/seo";
 import { PageSkeleton } from "@/components/PageSkeleton";
@@ -90,13 +90,100 @@ export const Route = createFileRoute("/blues-du-fleuve")({
   component: BluesDuFleuve,
 });
 
+function AutoScrollStrip({
+  children,
+  direction = "left",
+  speed = 40,
+  className = "",
+}: {
+  children: ReactNode;
+  direction?: "left" | "right";
+  speed?: number;
+  className?: string;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(false);
+  const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    let subPixel = 0;
+    let initialized = false;
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (!pausedRef.current && el) {
+        const half = el.scrollWidth / 2;
+        if (half > 0) {
+          if (!initialized) {
+            if (direction === "right") {
+              el.scrollLeft = half;
+            }
+            initialized = true;
+          }
+
+          subPixel += (direction === "left" ? 1 : -1) * speed * dt;
+          if (Math.abs(subPixel) >= 1) {
+            const step = Math.trunc(subPixel);
+            subPixel -= step;
+            el.scrollLeft += step;
+          }
+
+          if (direction === "left" && el.scrollLeft >= half) {
+            el.scrollLeft -= half;
+          } else if (direction === "right" && el.scrollLeft <= 1) {
+            el.scrollLeft += half;
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    };
+  }, [direction, speed]);
+
+  const pause = () => {
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    pausedRef.current = true;
+  };
+
+  const resumeDelayed = (delayMs = 1200) => {
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = setTimeout(() => {
+      pausedRef.current = false;
+    }, delayMs);
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onMouseEnter={pause}
+      onMouseLeave={() => resumeDelayed(300)}
+      onTouchStart={pause}
+      onTouchEnd={() => resumeDelayed(1400)}
+      onTouchCancel={() => resumeDelayed(1400)}
+      className={`flex gap-4 overflow-x-auto no-scrollbar touch-pan-x ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
 function BluesDuFleuve() {
   const { t } = useTranslation();
-  const [showFullDescription, setShowFullDescription] = useState(false);
   const [selectedArtist, setSelectedArtist] = useState<(typeof artistes)[0] | null>(null);
 
-  // Interactive sliders state (inspired by Consortium Jeunesse Sénégal — Bokk | Jang | Ligeey)
-  const [heroSlideIdx, setHeroSlideIdx] = useState(0);
   const [activePillarIdx, setActivePillarIdx] = useState(0);
   const [activePresTab, setActivePresTab] = useState(0);
   const [activeArtistIdx, setActiveArtistIdx] = useState(0);
@@ -119,53 +206,6 @@ function BluesDuFleuve() {
     setLightboxIndex(index);
     setLightboxOpen(true);
   };
-
-  const heroSlides = [
-    {
-      badge: "Fondateur & Ambassadeur",
-      subtitle: "Roi du Yéla · Voix du Fouta Toro",
-      title: "Baaba Maal",
-      desc: "Initiateur du Festival International Les Blues du Fleuve depuis 2006 à Podor.",
-      img: "/festival-baba-maal.webp",
-      bgImg: "/gal19.webp",
-      pos: "center 10%",
-      word: "CULTURE",
-      motto: "Célébrer l'héritage musical et spirituel de la Vallée du Fleuve",
-    },
-    {
-      badge: "Fouta Toro · Unité des Peuples",
-      subtitle: "Sénégal · Mauritanie · Mali · Guinée",
-      title: "Un Fleuve, Quatre Pays",
-      desc: "Le seul festival d'intégration d'Afrique de l'Ouest réunit les peuples riverains autour de la musique, de la culture et de la solidarité.",
-      img: "/gal10.webp",
-      bgImg: "/gal10.webp",
-      pos: "center",
-      word: "SOLIDARITÉ",
-      motto: "Unir les peuples riverains du Sénégal, de la Mauritanie, du Mali et de la Guinée",
-    },
-    {
-      badge: "18ème Édition · 04–06 Déc 2026",
-      subtitle: "Podor & Ndioum · Fouta Toro",
-      title: "Scènes sur le Fleuve",
-      desc: "Trois jours de concerts géants, régates de pirogues, expositions artisanales et forums citoyens.",
-      img: "/gal19.webp",
-      bgImg: "/centre-culturel.webp",
-      pos: "center",
-      word: "ENVIRONNEMENT",
-      motto: "Protéger et valoriser durablement l'écosystème du Fleuve Sénégal",
-    },
-    {
-      badge: "Savoir-Faire & Forums",
-      subtitle: "Artisanat · Conférences · Jeunesse",
-      title: "Émergence & Patrimoine",
-      desc: "Panels thématiques, création contemporaine et transmission intergénérationnelle au cœur du Fouta.",
-      img: "/gal12.webp",
-      bgImg: "/gal14.webp",
-      pos: "center",
-      word: "ÉMERGENCE",
-      motto: "Former, inspirer et accompagner les talents culturels de demain",
-    },
-  ];
 
   const pillarDetails = [
     {
@@ -209,14 +249,6 @@ function BluesDuFleuve() {
     },
   ];
 
-  // Auto-advance Hero slider every 4.8s
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setHeroSlideIdx((prev) => (prev + 1) % heroSlides.length);
-    }, 4800);
-    return () => clearInterval(timer);
-  }, [heroSlides.length]);
-
   // Auto-advance "Les Rives de l'Harmonie" slider every 5.5s
   useEffect(() => {
     const timer = setInterval(() => {
@@ -240,7 +272,6 @@ function BluesDuFleuve() {
   });
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
 
-  const currentHero = heroSlides[heroSlideIdx];
   const currentPillar = pillarDetails[activePillarIdx];
 
   return (
@@ -251,153 +282,70 @@ function BluesDuFleuve() {
         className="fixed top-0 left-0 right-0 h-1 bg-linear-to-r from-primary via-sky-400 to-cyan-300 origin-left z-60 pointer-events-none shadow-[0_0_16px_rgba(56,189,248,0.8)]"
       />
 
-      {/* ──────────────────── HERO CINÉMA PLEIN ÉCRAN & ROUTE DU FLEUVE ──────────────────── */}
+      {/* ──────────────────── HERO CINÉMA ÉPURÉ & VIDÉO D'ARRIÈRE-PLAN UNIQUE ──────────────────── */}
       <section
         ref={heroRef}
-        className="relative min-h-[95vh] flex flex-col justify-between overflow-hidden bg-[#030d18]"
+        className="relative min-h-[92vh] flex flex-col justify-between overflow-hidden bg-[#030d18]"
       >
-        {/* Scène vidéo plein écran avec parallaxe fluide */}
+        {/* Une seule vidéo en arrière-plan (la vidéo officielle d'origine IHAWprBOmzs, sans superposition) */}
         <motion.div style={{ y: bgY }} className="absolute inset-0 bg-[#030d18] overflow-hidden">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            poster="/gal19.webp"
-            className="absolute inset-0 h-full w-full object-cover scale-105"
-          >
-            <source src="/videohdfestival.mp4" type="video/mp4" />
-          </video>
-
           <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
             <iframe
-              src="https://www.youtube.com/embed/YPC6-s_Bxw8?autoplay=1&mute=1&loop=1&playlist=YPC6-s_Bxw8&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0"
-              title="Les Blues du Fleuve 2026 — Bande-annonce officielle"
+              src="https://www.youtube.com/embed/IHAWprBOmzs?autoplay=1&mute=1&loop=1&playlist=IHAWprBOmzs&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0"
+              title="Les Blues du Fleuve — Vidéo d'arrière-plan officielle"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100vw,56.25vh)] h-[max(177.78vw,100vh)] scale-115 border-0 pointer-events-none"
             />
           </div>
 
-          {/* Voiles cinématiques aérés pour laisser respirer l'image tout en gardant un contraste royal */}
-          <div className="absolute inset-0 bg-linear-to-r from-[#030d18]/85 via-[#04111f]/45 to-[#030d18]/25" />
-          <div className="absolute inset-0 bg-linear-to-b from-[#030d18]/55 via-transparent to-[#030d18]" />
-
-          {/* Reflets d'eau animés subtils */}
-          <motion.div
-            animate={{ opacity: [0.2, 0.45, 0.2], scale: [1, 1.08, 1] }}
-            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -bottom-32 left-1/4 w-[38rem] h-[18rem] rounded-full bg-sky-500/20 blur-[120px] pointer-events-none"
-          />
+          {/* Voile cinématique sobre pour une lisibilité parfaite sans alourdir l'image */}
+          <div className="absolute inset-0 bg-linear-to-r from-[#030d18]/80 via-[#04111f]/40 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-b from-[#030d18]/50 via-transparent to-[#030d18]" />
         </motion.div>
 
-        {/* Contenu Principal Monumental */}
-        <div className="container-page pt-24 sm:pt-32 md:pt-36 pb-8 relative z-10 flex-1 flex flex-col justify-center">
-          <div className="max-w-4xl min-w-0">
-            {/* Identité : Logo sans carte + Badge 18ème édition */}
+        {/* Contenu Principal Épuré & Respirant */}
+        <div className="container-page pt-28 sm:pt-36 pb-8 relative z-10 flex-1 flex flex-col justify-center">
+          <div className="max-w-3xl min-w-0">
+            {/* Logo officiel + Badge sobre */}
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7 }}
-              className="flex flex-wrap items-center gap-4 sm:gap-5 mb-6"
+              transition={{ duration: 0.6 }}
+              className="flex flex-wrap items-center gap-4 mb-6"
             >
               <img
                 src="/logo-festival.webp"
                 alt="Les Blues du Fleuve — Logo officiel"
-                className="h-16 sm:h-20 md:h-24 w-auto object-contain rounded-xl shadow-[0_12px_35px_rgba(0,0,0,0.45)]"
+                className="h-14 sm:h-20 w-auto object-contain rounded-xl shadow-[0_12px_35px_rgba(0,0,0,0.45)]"
               />
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-sky-400/35 bg-[#04111f]/65 backdrop-blur-xl px-4 py-2 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.26em] text-sky-200 shadow-lg">
+              <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/35 bg-[#04111f]/70 backdrop-blur-xl px-4 py-2 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.22em] text-sky-200">
                 <span className="h-2 w-2 rounded-full bg-sky-400 animate-pulse shrink-0" />
-                <span>{t("festival.internationalFestival")}</span>
+                <span>18ème Édition · 04–06 Déc 2026</span>
               </div>
             </motion.div>
 
-            {/* Titre Sculptural Géant */}
+            {/* Titre Monumental */}
             <AnimatedText
               el="h1"
               text={t("festival.title")}
-              className="luxury-text text-5xl sm:text-7xl md:text-8xl xl:text-[6.5rem] leading-[0.92] mb-5 text-white uppercase tracking-tighter drop-shadow-[0_10px_35px_rgba(0,0,0,0.65)]"
-              delay={0.12}
+              className="luxury-text text-5xl sm:text-7xl md:text-8xl leading-[0.94] mb-5 text-white uppercase tracking-tighter drop-shadow-[0_10px_35px_rgba(0,0,0,0.65)]"
+              delay={0.1}
             />
 
-            {/* Ticker Cinétique Élégant (Culture · Solidarité · Environnement · Émergence) */}
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-              {heroSlides.map((s, idx) => (
-                <button
-                  key={s.word}
-                  type="button"
-                  onClick={() => setHeroSlideIdx(idx)}
-                  className={`px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.2em] transition-all cursor-pointer backdrop-blur-md border ${
-                    idx === heroSlideIdx
-                      ? "bg-sky-500 text-white border-sky-400 shadow-[0_0_20px_rgba(14,165,233,0.45)]"
-                      : "bg-white/8 text-white/70 border-white/15 hover:text-white hover:bg-white/15"
-                  }`}
-                >
-                  {s.word}
-                </button>
-              ))}
-            </div>
-
-            <div className="min-h-9 mb-4">
-              <AnimatePresence mode="wait">
-                <motion.p
-                  key={currentHero.word}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.35 }}
-                  className="text-base sm:text-xl md:text-2xl font-serif italic text-sky-200/95 drop-shadow"
-                >
-                  « {currentHero.motto} »
-                </motion.p>
-              </AnimatePresence>
-            </div>
-
-            <p className="text-sm sm:text-lg text-white/90 font-light leading-relaxed max-w-2xl">
-              {t("festival.heroDesc1")}{" "}
-              <strong className="font-extrabold text-sky-300">Baaba MAAL</strong>
-              {t("festival.heroDesc1b")}
+            {/* Une seule phrase d'accroche claire et lisible */}
+            <p className="text-base sm:text-xl text-white/90 font-serif leading-relaxed max-w-xl drop-shadow">
+              Trois jours de musique, de culture et d&apos;intégration entre{" "}
+              <strong className="font-bold text-sky-300">Podor</strong> et{" "}
+              <strong className="font-bold text-sky-300">Ndioum</strong>, portés par{" "}
+              <strong className="font-bold text-white">Baaba Maal</strong>.
             </p>
 
-            {/* Accordéon Vision optionnel ultra-discret */}
-            <div className="mt-3">
-              <button
-                type="button"
-                onClick={() => setShowFullDescription(!showFullDescription)}
-                className="text-sky-300 hover:text-white text-xs inline-flex items-center gap-1.5 font-bold uppercase tracking-[0.2em] transition-colors cursor-pointer"
-              >
-                {showFullDescription ? (
-                  <>
-                    <ChevronUp size={15} /> {t("festival.close")}
-                  </>
-                ) : (
-                  <>
-                    <ChevronDown size={15} /> {t("festival.discoverVision")}
-                  </>
-                )}
-              </button>
-
-              <AnimatePresence>
-                {showFullDescription && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    className="overflow-hidden mt-3 max-w-2xl space-y-3 text-xs sm:text-sm text-white/85 leading-relaxed p-4 sm:p-5 rounded-2xl bg-[#04111f]/80 backdrop-blur-xl border border-white/15"
-                  >
-                    <p>{t("festival.heroDesc2")}</p>
-                    <p>{t("festival.heroLongDesc1")}</p>
-                    <p>{t("festival.heroLongDesc2")}</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Boutons d'Action Principaux */}
+            {/* Deux boutons d'action clairs */}
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.25 }}
-              className="mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5"
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5"
             >
               <MagneticButton>
                 <button
@@ -417,102 +365,56 @@ function BluesDuFleuve() {
                     e.preventDefault();
                     document.getElementById("programme")?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="inline-flex items-center justify-center gap-2.5 w-full sm:w-fit bg-white/14 hover:bg-white/24 backdrop-blur-xl border border-white/30 px-7 py-4 rounded-full text-white font-bold uppercase tracking-[0.18em] text-xs transition-all"
+                  className="inline-flex items-center justify-center gap-2.5 w-full sm:w-fit bg-[#04111f]/70 hover:bg-[#04111f]/90 backdrop-blur-xl border border-white/25 px-7 py-4 rounded-full text-white font-bold uppercase tracking-[0.18em] text-xs transition-all"
                 >
                   <Calendar size={15} className="shrink-0 text-sky-300" />
                   <span>{t("festival.viewProgram")}</span>
                   <ArrowRight size={15} className="shrink-0" />
                 </a>
               </MagneticButton>
-
-              <a
-                href="https://lesbluesdufleuve.com/"
-                target="_blank"
-                rel="noopener"
-                title="Site officiel du Festival Les Blues du Fleuve — lesbluesdufleuve.com"
-                className="inline-flex items-center justify-center gap-2 w-full sm:w-fit px-5 py-4 rounded-full bg-[#04111f]/55 hover:bg-[#04111f]/80 backdrop-blur-md border border-sky-400/35 text-sky-200 font-bold uppercase tracking-[0.16em] text-xs transition-all"
-              >
-                <Globe size={14} className="text-sky-400 shrink-0" />
-                <span>lesbluesdufleuve.com</span>
-              </a>
             </motion.div>
           </div>
         </div>
 
-        {/* ── DOCK DE VERRE FLOTTANT : PARCOURS PODOR ↔ NDIOUM + COMPTE À REBOURS ── */}
-        <div className="container-page pb-10 relative z-10">
+        {/* ── BARRE BASSE COMPACTE : PODOR · NDIOUM + COMPTE À REBOURS ── */}
+        <div className="container-page pb-8 relative z-10">
           <motion.div
-            initial={{ opacity: 0, y: 28 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.35 }}
-            className="rounded-3xl border border-sky-400/25 bg-[#04111f]/80 backdrop-blur-2xl p-4 sm:p-5 lg:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.65)] overflow-hidden"
+            transition={{ duration: 0.7, delay: 0.3 }}
+            className="rounded-3xl border border-sky-400/25 bg-[#04111f]/80 backdrop-blur-2xl p-4 sm:p-5 shadow-[0_20px_60px_rgba(0,0,0,0.6)] overflow-hidden"
           >
-            <div className="grid lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
-              {/* Les 2 pôles du Festival reliés (7 cols) */}
-              <div className="lg:col-span-7 grid sm:grid-cols-2 gap-3.5 relative items-stretch">
-                {[
-                  {
-                    step: "Escale 01 · Berceau Historique",
-                    city: "Podor",
-                    venues: "Le Village · Le Quai · HLM",
-                    highlights: "Exposition · Régates · Carnaval · Intégration",
-                    href: "#programme",
-                  },
-                  {
-                    step: "Escale 02 · Ville Hôte 2026",
-                    city: "Ndioum",
-                    venues: "Stade de Ndioum · Centre-ville",
-                    highlights: "Forum NANN-K · Reboisement · Mégaconcerts",
-                    href: "#programme",
-                  },
-                ].map((escale, idx) => (
-                  <a
-                    key={escale.city}
-                    href={escale.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      document.querySelector(escale.href)?.scrollIntoView({ behavior: "smooth" });
-                    }}
-                    className="group relative rounded-2xl border border-white/14 bg-white/[0.05] hover:bg-sky-500/15 hover:border-sky-400/50 p-4 sm:p-5 transition-all flex flex-col justify-between min-w-0"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-[9px] font-black uppercase tracking-[0.2em] text-sky-300 truncate">
-                          {escale.step}
-                        </span>
-                        <span className="h-6 w-6 rounded-full bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0 group-hover:bg-sky-500 group-hover:text-white transition-colors">
-                          <MapPin size={12} />
-                        </span>
-                      </div>
-                      <div className="flex items-baseline justify-between gap-2">
-                        <p className="font-display text-xl sm:text-2xl font-black text-white leading-tight">
-                          {escale.city}
-                        </p>
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-200/90 whitespace-nowrap">
-                          04–06 Déc
-                        </span>
-                      </div>
-                      <p className="text-xs font-semibold text-sky-300/90 mt-1 truncate">
-                        {escale.venues}
-                      </p>
-                    </div>
-                    <p className="text-[11px] text-white/65 font-serif mt-2.5 pt-2.5 border-t border-white/10 line-clamp-1">
-                      {escale.highlights}
+            <div className="grid lg:grid-cols-12 gap-4 items-center">
+              <div className="lg:col-span-6 flex flex-wrap items-center justify-between sm:justify-start gap-4 sm:gap-6 px-2">
+                <div className="flex items-center gap-3">
+                  <div className="h-11 w-11 rounded-2xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0">
+                    <MapPin size={18} />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-sky-300">
+                      04 au 06 Décembre 2026
                     </p>
-                    {idx === 0 && (
-                      <div className="hidden sm:flex absolute -right-3.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-[#071c33] border border-sky-400/45 items-center justify-center text-sky-300 z-20 shadow-lg pointer-events-none">
-                        <ChevronRight size={14} />
-                      </div>
-                    )}
-                  </a>
-                ))}
+                    <p className="font-display text-lg sm:text-2xl font-black text-white leading-tight">
+                      Podor &amp; Ndioum
+                    </p>
+                  </div>
+                </div>
+
+                <a
+                  href="https://lesbluesdufleuve.com/"
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/8 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-sky-200 transition-colors"
+                >
+                  <Globe size={13} className="text-sky-400" />
+                  <span>lesbluesdufleuve.com</span>
+                </a>
               </div>
 
-              {/* Compte à rebours parfaitement aligné et sans aucun rognage (5 cols) */}
-              <div className="lg:col-span-5 flex">
+              <div className="lg:col-span-6">
                 <Countdown
                   targetDate={FESTIVAL_CONFIG.startDate}
-                  className="!bg-white/[0.05] !border-white/14 flex flex-col justify-between"
+                  className="!bg-white/[0.04] !border-white/12"
                 />
               </div>
             </div>
@@ -746,24 +648,21 @@ function BluesDuFleuve() {
           </div>
         </div>
 
-        {/* ── RUBAN PHOTOGRAPHIE EN DÉFILEMENT CONTINU (FILMSTRIP) ── */}
-        <div className="pb-16 overflow-hidden">
-          <div className="container-page mb-4 flex items-center justify-between">
+        {/* ── RUBAN PHOTOGRAPHIE EN DÉFILEMENT CONTINU + SWIPE MOBILE ── */}
+        <div className="pb-16">
+          <div className="container-page mb-4 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-extrabold uppercase tracking-[0.25em] text-primary">
-              Instantanes du Fleuve · Défilement en continu
+              Instantanés du Fleuve · Défilement en continu
             </span>
             <span className="text-xs text-muted-foreground font-serif italic">
-              Cliquez sur une photo pour l&apos;agrandir
+              Glissez ou touchez une photo pour l&apos;agrandir
             </span>
           </div>
-          <motion.div
-            className="flex gap-4 w-max px-4"
-            animate={{ x: ["0%", "-50%"] }}
-            transition={{ duration: 45, ease: "linear", repeat: Infinity }}
-          >
+          <AutoScrollStrip direction="left" speed={42} className="px-4">
             {[...galleryImages.slice(0, 10), ...galleryImages.slice(0, 10)].map((img, i) => (
-              <div
+              <button
                 key={`strip-${i}-${img.id}`}
+                type="button"
                 onClick={() => openLightbox(i % 10)}
                 className="relative h-52 sm:h-60 w-auto rounded-2xl overflow-hidden border border-border shadow-md group cursor-pointer shrink-0 bg-[#04111f]"
               >
@@ -776,9 +675,9 @@ function BluesDuFleuve() {
                 <div className="absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
                   <span className="text-xs font-semibold text-white line-clamp-1">{img.alt}</span>
                 </div>
-              </div>
+              </button>
             ))}
-          </motion.div>
+          </AutoScrollStrip>
         </div>
       </section>
 
@@ -1793,30 +1692,65 @@ function BluesDuFleuve() {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-              {[
+            {(() => {
+              const ambianceShots = [
                 { src: "/gal10.webp", caption: "Troupe en tenues colorées au bord du fleuve" },
                 { src: "/gal19.webp", caption: "Baaba Maal et la ferveur du fleuve" },
                 { src: "/gal14.webp", caption: "Équipe de pagayeurs pendant les régates" },
                 { src: "/gal12.webp", caption: "Danseuses en tenue traditionnelle" },
                 { src: "/gal16.webp", caption: "Festivalières en tenue traditionnelle" },
-              ].map((shot) => (
-                <div
-                  key={shot.caption}
-                  className="group relative rounded-2xl overflow-hidden border border-white/12 bg-black aspect-4/5"
-                >
-                  <img
-                    src={shot.src}
-                    alt={shot.caption}
-                    loading="lazy"
-                    className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/90 via-[#04111f]/20 to-transparent flex items-end p-3.5">
-                    <p className="text-xs font-medium text-white/95 leading-snug">{shot.caption}</p>
+              ];
+
+              return (
+                <>
+                  {/* Mobile & Tablette : défilement fluide automatique + swipe tactile */}
+                  <div className="lg:hidden -mx-2">
+                    <AutoScrollStrip direction="left" speed={36} className="px-2">
+                      {[...ambianceShots, ...ambianceShots].map((shot, idx) => (
+                        <div
+                          key={`${shot.caption}-${idx}`}
+                          className="group relative rounded-2xl overflow-hidden border border-white/12 bg-black w-56 sm:w-64 aspect-4/5 shrink-0"
+                        >
+                          <img
+                            src={shot.src}
+                            alt={shot.caption}
+                            loading="lazy"
+                            className="w-full h-full object-cover object-top"
+                          />
+                          <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/90 via-[#04111f]/20 to-transparent flex items-end p-3.5">
+                            <p className="text-xs font-medium text-white/95 leading-snug">
+                              {shot.caption}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </AutoScrollStrip>
                   </div>
-                </div>
-              ))}
-            </div>
+
+                  {/* Desktop : grille panoramique 5 colonnes */}
+                  <div className="hidden lg:grid lg:grid-cols-5 gap-3.5">
+                    {ambianceShots.map((shot) => (
+                      <div
+                        key={shot.caption}
+                        className="group relative rounded-2xl overflow-hidden border border-white/12 bg-black aspect-4/5"
+                      >
+                        <img
+                          src={shot.src}
+                          alt={shot.caption}
+                          loading="lazy"
+                          className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/90 via-[#04111f]/20 to-transparent flex items-end p-3.5">
+                          <p className="text-xs font-medium text-white/95 leading-snug">
+                            {shot.caption}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
       </section>
@@ -2173,16 +2107,39 @@ function BluesDuFleuve() {
           </div>
         </div>
 
-        {/* Double Pellicule Cinéma en Mouvement Contraire (largeur auto = zéro image coupée) */}
+        {/* Double Pellicule Cinéma en Mouvement Contraire + Swipe Tactile sur Mobile */}
         <div className="space-y-4">
-          {/* Ruban 1 : glissement vers la gauche */}
-          <div className="relative overflow-hidden">
-            <div className="flex gap-4 w-max animate-[marquee_52s_linear_infinite] hover:[animation-play-state:paused]">
-              {[...galleryImages.slice(8, 20), ...galleryImages.slice(8, 20)].map((img, i) => (
+          {/* Ruban 1 : glissement fluide vers la gauche */}
+          <AutoScrollStrip direction="left" speed={42} className="px-4">
+            {[...galleryImages.slice(8, 20), ...galleryImages.slice(8, 20)].map((img, i) => (
+              <button
+                key={`row1-${i}-${img.id}`}
+                type="button"
+                onClick={() => openLightbox(8 + (i % 12))}
+                className="group relative h-52 sm:h-64 w-auto rounded-2xl overflow-hidden border border-border shrink-0 cursor-pointer shadow-md bg-[#04111f]"
+              >
+                <img
+                  src={img.src}
+                  alt={img.alt}
+                  loading="lazy"
+                  className="h-full w-auto block transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3.5">
+                  <span className="text-xs font-bold text-white line-clamp-1">{img.alt}</span>
+                </div>
+              </button>
+            ))}
+          </AutoScrollStrip>
+
+          {/* Ruban 2 : glissement fluide en sens inverse (vers la droite) */}
+          <AutoScrollStrip direction="right" speed={38} className="px-4">
+            {[...galleryImages.slice(20), ...galleryImages.slice(20)].map((img, i) => {
+              const sliceLen = Math.max(1, galleryImages.length - 20);
+              return (
                 <button
-                  key={`row1-${i}-${img.id}`}
+                  key={`row2-${i}-${img.id}`}
                   type="button"
-                  onClick={() => openLightbox(8 + (i % 12))}
+                  onClick={() => openLightbox(20 + (i % sliceLen))}
                   className="group relative h-52 sm:h-64 w-auto rounded-2xl overflow-hidden border border-border shrink-0 cursor-pointer shadow-md bg-[#04111f]"
                 >
                   <img
@@ -2195,36 +2152,9 @@ function BluesDuFleuve() {
                     <span className="text-xs font-bold text-white line-clamp-1">{img.alt}</span>
                   </div>
                 </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Ruban 2 : glissement en sens inverse (vers la droite) */}
-          <div className="relative overflow-hidden">
-            <div className="flex gap-4 w-max animate-[marquee_56s_linear_infinite_reverse] hover:[animation-play-state:paused]">
-              {[...galleryImages.slice(20), ...galleryImages.slice(20)].map((img, i) => {
-                const sliceLen = Math.max(1, galleryImages.length - 20);
-                return (
-                  <button
-                    key={`row2-${i}-${img.id}`}
-                    type="button"
-                    onClick={() => openLightbox(20 + (i % sliceLen))}
-                    className="group relative h-52 sm:h-64 w-auto rounded-2xl overflow-hidden border border-border shrink-0 cursor-pointer shadow-md bg-[#04111f]"
-                  >
-                    <img
-                      src={img.src}
-                      alt={img.alt}
-                      loading="lazy"
-                      className="h-full w-auto block transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3.5">
-                      <span className="text-xs font-bold text-white line-clamp-1">{img.alt}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+              );
+            })}
+          </AutoScrollStrip>
         </div>
       </section>
 
