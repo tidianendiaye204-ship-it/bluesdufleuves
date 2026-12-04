@@ -26,7 +26,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { getCSRFToken, validateCSRFTokenServer } from "@/lib/csrf";
-import { logger } from "@/lib/logger";
+import { logger, maskEmail } from "@/lib/logger";
 import { sendContactConfirmation } from "@/lib/email";
 
 const contactSchema = z.object({
@@ -34,6 +34,9 @@ const contactSchema = z.object({
   email: z.string().email("Adresse email invalide"),
   sujet: z.string().min(1, "Le sujet est requis"),
   message: z.string().min(10, "Le message doit faire au moins 10 caractères"),
+  consentement: z.boolean().refine((val) => val === true, {
+    message: "Veuillez accepter la politique de confidentialité pour continuer",
+  }),
   cfTurnstileResponse: z.string().min(1, "Veuillez valider le captcha"),
   csrfToken: z.string().min(1, "Token de sécurité invalide"),
 });
@@ -43,13 +46,14 @@ type ContactFormValues = z.infer<typeof contactSchema>;
 export const soumettreContact = createServerFn({ method: "POST" })
   .validator((data: ContactFormValues) => contactSchema.parse(data))
   .handler(async ({ data }) => {
+    const masked = maskEmail(data.email);
     const csrfValidation = await validateCSRFTokenServer({ data: { token: data.csrfToken } });
     if (!csrfValidation.valid) {
-      logger.warn("CSRF token validation failed", { email: data.email });
+      logger.warn("CSRF token validation failed", { email: masked });
       throw new Error("Token de sécurité invalide. Veuillez réessayer.");
     }
 
-    logger.info("Contact form submission received", { email: data.email, sujet: data.sujet });
+    logger.info("Contact form submission received", { email: masked, sujet: data.sujet });
 
     if (process.env.NODE_ENV === "production" && data.cfTurnstileResponse !== "dummy-token-dev") {
       const verifyUrl = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
@@ -78,7 +82,7 @@ export const soumettreContact = createServerFn({ method: "POST" })
         };
         if (!tsResult.success) {
           logger.warn("Turnstile validation failed", {
-            email: data.email,
+            email: masked,
             errorCodes: tsResult["error-codes"],
           });
           throw new Error("Validation Captcha échouée.");
@@ -87,7 +91,7 @@ export const soumettreContact = createServerFn({ method: "POST" })
         if (error instanceof Error && error.message === "Validation Captcha échouée.") {
           throw error;
         }
-        logger.error("Turnstile verification error", error, { email: data.email });
+        logger.error("Turnstile verification error", error, { email: masked });
         throw new Error("Service de validation temporairement indisponible.");
       }
     }
@@ -106,7 +110,7 @@ export const soumettreContact = createServerFn({ method: "POST" })
         });
       });
 
-      logger.info("Contact message saved successfully", { email: data.email });
+      logger.info("Contact message saved successfully", { email: masked });
 
       // Envoi de l'email de confirmation (await obligatoire sur Cloudflare Workers)
       await sendContactConfirmation(data.email, data.nom, data.sujet).catch((err) => {
@@ -115,7 +119,7 @@ export const soumettreContact = createServerFn({ method: "POST" })
 
       return { success: true, message: "Votre message a été envoyé avec succès." };
     } catch (error) {
-      logger.error("Erreur d'insertion DB (Contact)", error, { email: data.email });
+      logger.error("Erreur d'insertion DB (Contact)", error, { email: masked });
       throw new Error("Impossible d'envoyer le message. Veuillez réessayer plus tard.");
     }
   });
@@ -211,6 +215,7 @@ function ContactPage() {
       email: "",
       sujet: "",
       message: "",
+      consentement: false,
       cfTurnstileResponse: "",
       csrfToken: "",
     },
@@ -766,6 +771,33 @@ function ContactPage() {
                     </div>
 
                     <input type="hidden" {...register("csrfToken")} value={csrfToken} />
+
+                    {/* Consentement explicite Protection des Données (CDP Sénégal / RGPD) */}
+                    <div className="space-y-1.5">
+                      <label className="flex items-start gap-3 cursor-pointer select-none text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                        <input
+                          type="checkbox"
+                          {...register("consentement")}
+                          className="mt-1 h-4 w-4 rounded border-border accent-primary shrink-0 cursor-pointer"
+                        />
+                        <span>
+                          J&apos;accepte que mes informations soient traitées uniquement pour
+                          répondre à ma demande, conformément à la{" "}
+                          <Link
+                            to="/confidentialite"
+                            className="text-primary font-semibold hover:underline"
+                          >
+                            Politique de confidentialité
+                          </Link>{" "}
+                          (Loi sénégalaise n° 2008-12 &amp; RGPD). *
+                        </span>
+                      </label>
+                      {errors.consentement && (
+                        <p className="text-red-500 text-xs ml-7 font-medium" role="alert">
+                          {errors.consentement.message}
+                        </p>
+                      )}
+                    </div>
 
                     {/* Submit button */}
                     <button

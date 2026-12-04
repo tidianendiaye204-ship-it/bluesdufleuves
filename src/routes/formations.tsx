@@ -37,7 +37,7 @@ import { MagneticButton } from "@/components/MagneticButton";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { sendFormationConfirmation } from "@/lib/email";
 import { getCSRFToken, validateCSRFTokenServer } from "@/lib/csrf";
-import { logger } from "@/lib/logger";
+import { logger, maskEmail } from "@/lib/logger";
 
 const inscriptionSchema = z.object({
   prenom: z.string().min(1, "Le prénom est requis"),
@@ -46,6 +46,9 @@ const inscriptionSchema = z.object({
   tel: z.string().min(1, "Le téléphone est requis"),
   formation: z.string().min(1, "La formation est requise"),
   motivation: z.string().min(10, "La motivation doit faire au moins 10 caractères"),
+  consentement: z.boolean().refine((val) => val === true, {
+    message: "Veuillez accepter la politique de confidentialité pour candidater",
+  }),
   cfTurnstileResponse: z.string().min(1, "Veuillez valider le captcha"),
   csrfToken: z.string().min(1, "Token de sécurité invalide"),
 });
@@ -55,14 +58,15 @@ type InscriptionFormData = z.infer<typeof inscriptionSchema>;
 export const soumettreInscription = createServerFn({ method: "POST" })
   .validator((data: InscriptionFormData) => inscriptionSchema.parse(data))
   .handler(async ({ data }) => {
+    const masked = maskEmail(data.email);
     const csrfValidation = await validateCSRFTokenServer({ data: { token: data.csrfToken } });
     if (!csrfValidation.valid) {
-      logger.warn("CSRF token validation failed in formations", { email: data.email });
+      logger.warn("CSRF token validation failed in formations", { email: masked });
       throw new Error("Token de sécurité invalide. Veuillez réessayer.");
     }
 
     logger.info("Formation form submission received", {
-      email: data.email,
+      email: masked,
       formation: data.formation,
     });
 
@@ -310,6 +314,7 @@ function Formations() {
       tel: "",
       formation: "",
       motivation: "",
+      consentement: false,
       cfTurnstileResponse: "",
       csrfToken: "",
     },
@@ -1126,6 +1131,34 @@ function Formations() {
                               value="dummy-token-dev"
                             />
                           )}
+
+                          {/* Consentement explicite Protection des Données (CDP Sénégal / RGPD) */}
+                          <div className="pt-3 space-y-1.5">
+                            <label className="flex items-start gap-3 cursor-pointer select-none text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                              <input
+                                type="checkbox"
+                                {...register("consentement")}
+                                className="mt-1 h-4 w-4 rounded border-border accent-primary shrink-0 cursor-pointer"
+                              />
+                              <span>
+                                J&apos;accepte que mes données personnelles soient traitées par le
+                                centre NANN-K / The Village Podor uniquement pour l&apos;étude de ma
+                                candidature, conformément à la{" "}
+                                <Link
+                                  to="/confidentialite"
+                                  className="text-primary font-semibold hover:underline"
+                                >
+                                  Politique de confidentialité
+                                </Link>
+                                . *
+                              </span>
+                            </label>
+                            {errors.consentement && (
+                              <p className="text-red-500 text-xs ml-7 font-medium" role="alert">
+                                {errors.consentement.message}
+                              </p>
+                            )}
+                          </div>
                         </div>
                       </motion.div>
                     )}

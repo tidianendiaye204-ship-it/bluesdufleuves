@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { logger } from "./logger";
+import { logger, maskEmail } from "./logger";
 
 // Helper to get Resend instance safely
 export function getResendClient(): Resend | null {
@@ -44,6 +44,10 @@ export async function sendContactConfirmation(
           <br/>
           <p>Cordialement,</p>
           <p><strong>L'équipe Le Village Podor</strong></p>
+          <hr style="margin-top: 28px; border: none; border-top: 1px solid #eaeaea;" />
+          <p style="font-size: 11px; color: #777;">
+            Conformément à la Loi sénégalaise n° 2008-12 (CDP) et au RGPD, vos données sont utilisées uniquement pour répondre à votre message. <a href="https://levillagepodor.com/confidentialite" style="color: #0c4a6e;">Politique de confidentialité</a>.
+          </p>
         </div>
       `,
     });
@@ -64,7 +68,7 @@ export async function sendContactConfirmation(
       `,
     });
 
-    logger.info("Emails de contact envoyés avec succès", { to: userEmail });
+    logger.info("Emails de contact envoyés avec succès", { to: maskEmail(userEmail) });
   } catch (error) {
     logger.error("Erreur lors de l'envoi de l'email de contact", error);
   }
@@ -92,6 +96,10 @@ export async function sendFormationConfirmation(
           <br/>
           <p>Cordialement,</p>
           <p><strong>L'équipe du Nann-K Center</strong></p>
+          <hr style="margin-top: 28px; border: none; border-top: 1px solid #eaeaea;" />
+          <p style="font-size: 11px; color: #777;">
+            Conformément à la Loi sénégalaise n° 2008-12 (CDP) et au RGPD, vos données servent exclusivement à l'étude de votre candidature. <a href="https://levillagepodor.com/confidentialite" style="color: #0c4a6e;">Exercer vos droits</a>.
+          </p>
         </div>
       `,
     });
@@ -112,7 +120,7 @@ export async function sendFormationConfirmation(
       `,
     });
 
-    logger.info("Emails d'inscription envoyés avec succès", { to: userEmail });
+    logger.info("Emails d'inscription envoyés avec succès", { to: maskEmail(userEmail) });
   } catch (error) {
     logger.error("Erreur lors de l'envoi de l'email d'inscription", error);
   }
@@ -156,7 +164,8 @@ export async function sendNewsletterBlast(
             </div>
             <hr style="margin-top: 40px; border: none; border-top: 1px solid #eaeaea;" />
             <p style="font-size: 12px; color: #888; text-align: center;">
-              Vous recevez cet email car vous êtes inscrit à la newsletter de The Village Podor.
+              Vous recevez cet email car vous êtes inscrit à la newsletter de The Village Podor.<br/>
+              <a href="https://levillagepodor.com/confidentialite?unsubscribe=${encodeURIComponent(email)}#desinscription" style="color: #0c4a6e; text-decoration: underline;">Se désinscrire en un clic</a> · <a href="https://levillagepodor.com/confidentialite" style="color: #0c4a6e; text-decoration: underline;">Politique de confidentialité</a>
             </p>
           </div>
         `,

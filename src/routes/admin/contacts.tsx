@@ -5,7 +5,16 @@ import { getDb } from "@/lib/db";
 import { contacts } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { useMemo, useState } from "react";
-import { Mail, Calendar, CheckCircle2, Archive, Download, Search, Reply } from "lucide-react";
+import {
+  Mail,
+  Calendar,
+  CheckCircle2,
+  Archive,
+  Download,
+  Search,
+  Reply,
+  Trash2,
+} from "lucide-react";
 import { requireAuth } from "@/lib/session-middleware";
 
 export const getContactsFn = createServerFn({ method: "GET" }).handler(async () => {
@@ -21,6 +30,15 @@ export const updateContactStatusFn = createServerFn({ method: "POST" })
     await requireAuth();
     const db = getDb();
     await db.update(contacts).set({ statut: data.status }).where(eq(contacts.id, data.id));
+    return { success: true };
+  });
+
+export const deleteContactFn = createServerFn({ method: "POST" })
+  .validator((data: { id: number }) => data)
+  .handler(async ({ data }) => {
+    await requireAuth();
+    const db = getDb();
+    await db.delete(contacts).where(eq(contacts.id, data.id));
     return { success: true };
   });
 
@@ -65,6 +83,14 @@ function AdminContactsPage() {
 
   const handleStatusChange = async (id: number, status: "non_lu" | "lu" | "traite") => {
     await updateContactStatusFn({ data: { id, status } });
+    window.location.reload();
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!window.confirm("Supprimer définitivement ce message et ses données personnelles ?")) {
+      return;
+    }
+    await deleteContactFn({ data: { id } });
     window.location.reload();
   };
 
@@ -230,6 +256,14 @@ function AdminContactsPage() {
                 >
                   <Archive size={16} />
                   Traité
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(contact.id)}
+                  className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-red-500/10 text-red-600 hover:bg-red-500 hover:text-white transition cursor-pointer"
+                >
+                  <Trash2 size={15} />
+                  <span>Supprimer</span>
                 </button>
               </div>
             </div>

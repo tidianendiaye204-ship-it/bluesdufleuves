@@ -191,7 +191,7 @@ export function LiveAnnouncement() {
               <div className="p-0 sm:p-6 flex flex-col items-center justify-center bg-black/95 aspect-video w-full relative">
                 {isYoutube ? (
                   <iframe
-                    src={`https://www.youtube.com/embed/${currentAnnouncement.mediaUrl}?autoplay=1&rel=0`}
+                    src={`https://www.youtube-nocookie.com/embed/${currentAnnouncement.mediaUrl}?autoplay=1&rel=0`}
                     className="absolute inset-0 w-full h-full"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen

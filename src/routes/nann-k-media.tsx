@@ -751,7 +751,7 @@ function NannkMedia() {
           <div className="aspect-video relative bg-black rounded-2xl overflow-hidden">
             <iframe
               className="absolute inset-0 w-full h-full border-0"
-              src="https://www.youtube.com/embed/L0HX8udwCeg"
+              src="https://www.youtube-nocookie.com/embed/L0HX8udwCeg"
               title="NANN-K en action"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
@@ -812,7 +812,7 @@ function NannkMedia() {
               <div className="aspect-video relative">
                 <iframe
                   className="absolute inset-0 w-full h-full"
-                  src="https://www.youtube.com/embed/atzGZYV3PaY?autoplay=0"
+                  src="https://www.youtube-nocookie.com/embed/atzGZYV3PaY?autoplay=0"
                   title="NANNK TRUST - Lutte contre la désertification à Podor"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
@@ -914,7 +914,7 @@ function NannkMedia() {
               <div className="aspect-video relative bg-black">
                 <iframe
                   className="absolute inset-0 w-full h-full"
-                  src="https://www.youtube.com/embed/aF-3SIAeoOk"
+                  src="https://www.youtube-nocookie.com/embed/aF-3SIAeoOk"
                   title="Espace Agricole de NANN-K"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
@@ -1145,7 +1145,7 @@ function NannkMedia() {
                 ) : (
                   <iframe
                     className="w-full h-full border-0"
-                    src={`https://www.youtube.com/embed/${activeVideo.id}?autoplay=1`}
+                    src={`https://www.youtube-nocookie.com/embed/${activeVideo.id}?autoplay=1`}
                     title={activeVideo.name}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen

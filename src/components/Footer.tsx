@@ -215,6 +215,17 @@ export function Footer() {
                   {msg}
                 </p>
               )}
+              <p className="mt-3 text-[11px] text-white/55 leading-relaxed">
+                En vous inscrivant, vous acceptez notre{" "}
+                <Link
+                  to="/confidentialite"
+                  onClick={scrollToTop}
+                  className="text-sky-300 hover:underline"
+                >
+                  Politique de confidentialité
+                </Link>
+                . Désinscription libre à tout moment.
+              </p>
             </div>
 
             {/* Réseaux Sociaux */}
@@ -276,6 +287,13 @@ export function Footer() {
                 <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
                 {t("footer.riverValley")}
               </span>
+              <Link
+                to="/confidentialite"
+                onClick={scrollToTop}
+                className="text-sky-300/90 hover:text-white transition-colors underline underline-offset-4"
+              >
+                Confidentialité &amp; Mentions légales
+              </Link>
             </div>
             <button
               type="button"

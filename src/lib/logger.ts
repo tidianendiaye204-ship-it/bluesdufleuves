@@ -72,3 +72,13 @@ class Logger {
 }
 
 export const logger = new Logger();
+
+export function maskEmail(email: string): string {
+  const trimmed = (email || "").trim();
+  const atIdx = trimmed.indexOf("@");
+  if (atIdx <= 0) return "***";
+  const local = trimmed.slice(0, atIdx);
+  const domain = trimmed.slice(atIdx + 1);
+  const visible = local.slice(0, Math.min(2, local.length));
+  return `${visible}***@${domain}`;
+}

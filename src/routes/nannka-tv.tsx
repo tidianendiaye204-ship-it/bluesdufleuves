@@ -204,7 +204,7 @@ function NannkaTV() {
               <iframe
                 key={featuredVideo.id}
                 className="absolute inset-0 w-full h-full border-0"
-                src={`https://www.youtube.com/embed/${featuredVideo.id}?autoplay=1&rel=0`}
+                src={`https://www.youtube-nocookie.com/embed/${featuredVideo.id}?autoplay=1&rel=0`}
                 title={featuredVideo.name}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen

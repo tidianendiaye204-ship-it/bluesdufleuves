@@ -291,7 +291,7 @@ function BluesDuFleuve() {
         <motion.div style={{ y: bgY }} className="absolute inset-0 bg-[#030d18] overflow-hidden">
           <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
             <iframe
-              src="https://www.youtube.com/embed/IHAWprBOmzs?autoplay=1&mute=1&loop=1&playlist=IHAWprBOmzs&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0"
+              src="https://www.youtube-nocookie.com/embed/IHAWprBOmzs?autoplay=1&mute=1&loop=1&playlist=IHAWprBOmzs&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0"
               title="Les Blues du Fleuve — Vidéo d'arrière-plan officielle"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100vw,56.25vh)] h-[max(177.78vw,100vh)] scale-115 border-0 pointer-events-none"
@@ -2655,7 +2655,7 @@ function BluesDuFleuve() {
               <div className="aspect-video w-full bg-black relative">
                 <iframe
                   className="absolute inset-0 w-full h-full border-0"
-                  src="https://www.youtube.com/embed/YPC6-s_Bxw8?autoplay=1&rel=0"
+                  src="https://www.youtube-nocookie.com/embed/YPC6-s_Bxw8?autoplay=1&rel=0"
                   title="Bande-Annonce Officielle — Les Blues du Fleuve 2026"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen

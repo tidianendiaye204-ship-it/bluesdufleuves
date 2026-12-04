@@ -14,6 +14,7 @@ import {
   Download,
   MessageCircle,
   Search,
+  Trash2,
 } from "lucide-react";
 import { requireAuth } from "@/lib/session-middleware";
 
@@ -33,6 +34,15 @@ export const updateInscriptionStatusFn = createServerFn({ method: "POST" })
     await requireAuth();
     const db = getDb();
     await db.update(inscriptions).set({ statut: data.status }).where(eq(inscriptions.id, data.id));
+    return { success: true };
+  });
+
+export const deleteInscriptionFn = createServerFn({ method: "POST" })
+  .validator((data: { id: number }) => data)
+  .handler(async ({ data }) => {
+    await requireAuth();
+    const db = getDb();
+    await db.delete(inscriptions).where(eq(inscriptions.id, data.id));
     return { success: true };
   });
 
@@ -81,6 +91,16 @@ function AdminInscriptionsPage() {
 
   const handleStatusChange = async (id: number, status: "en_attente" | "accepte" | "refuse") => {
     await updateInscriptionStatusFn({ data: { id, status } });
+    window.location.reload();
+  };
+
+  const handleDelete = async (id: number) => {
+    if (
+      !window.confirm("Supprimer définitivement cette candidature et ses données personnelles ?")
+    ) {
+      return;
+    }
+    await deleteInscriptionFn({ data: { id } });
     window.location.reload();
   };
 
@@ -291,6 +311,14 @@ function AdminInscriptionsPage() {
                 >
                   <XCircle size={16} />
                   Refusé
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(inscription.id)}
+                  className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-red-500/10 text-red-600 hover:bg-red-500 hover:text-white transition cursor-pointer"
+                >
+                  <Trash2 size={15} />
+                  <span>Supprimer</span>
                 </button>
               </div>
             </div>

@@ -11,6 +11,7 @@ function setCSRFCookie(token: string): void {
   setCookie(CSRF_COOKIE_NAME, token, {
     path: "/",
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     maxAge: 60 * 60 * 24, // 24 hours
   });

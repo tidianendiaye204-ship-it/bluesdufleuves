@@ -5,7 +5,7 @@ import { getDb } from "@/lib/db";
 import { admins, sessions } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { verifyPassword, generateId } from "@/lib/auth";
-import { setCookie, deleteCookie } from "@tanstack/react-start/server";
+import { getCookie, setCookie, deleteCookie } from "@tanstack/react-start/server";
 import { useState } from "react";
 
 const loginSchema = z.object({
@@ -40,6 +40,7 @@ export const loginAdmin = createServerFn({ method: "POST" })
     setCookie("admin_session", sessionId, {
       path: "/",
       httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
       maxAge: 60 * 60 * 24 * 7,
       sameSite: "lax",
     });
@@ -48,6 +49,15 @@ export const loginAdmin = createServerFn({ method: "POST" })
   });
 
 export const logoutFn = createServerFn({ method: "POST" }).handler(async () => {
+  const sessionId = getCookie("admin_session");
+  if (sessionId) {
+    try {
+      const db = getDb();
+      await db.delete(sessions).where(eq(sessions.id, sessionId));
+    } catch {
+      // Ignore cleanup errors on logout
+    }
+  }
   deleteCookie("admin_session", { path: "/" });
   return { success: true };
 });

@@ -13,6 +13,7 @@ import { Route as NannkaTvRouteImport } from './routes/nannka-tv'
 import { Route as NannKMediaRouteImport } from './routes/nann-k-media'
 import { Route as FormationsRouteImport } from './routes/formations'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as BluesDuFleuveRouteImport } from './routes/blues-du-fleuve'
 import { Route as BilletterieRouteImport } from './routes/billetterie'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -45,6 +46,11 @@ const FormationsRoute = FormationsRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
+  id: '/confidentialite',
+  path: '/confidentialite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BluesDuFleuveRoute = BluesDuFleuveRouteImport.update({
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/billetterie': typeof BilletterieRoute
   '/blues-du-fleuve': typeof BluesDuFleuveRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/formations': typeof FormationsRoute
   '/nann-k-media': typeof NannKMediaRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/billetterie': typeof BilletterieRoute
   '/blues-du-fleuve': typeof BluesDuFleuveRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/formations': typeof FormationsRoute
   '/nann-k-media': typeof NannKMediaRoute
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/billetterie': typeof BilletterieRoute
   '/blues-du-fleuve': typeof BluesDuFleuveRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/formations': typeof FormationsRoute
   '/nann-k-media': typeof NannKMediaRoute
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/billetterie'
     | '/blues-du-fleuve'
+    | '/confidentialite'
     | '/contact'
     | '/formations'
     | '/nann-k-media'
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/'
     | '/billetterie'
     | '/blues-du-fleuve'
+    | '/confidentialite'
     | '/contact'
     | '/formations'
     | '/nann-k-media'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/billetterie'
     | '/blues-du-fleuve'
+    | '/confidentialite'
     | '/contact'
     | '/formations'
     | '/nann-k-media'
@@ -234,6 +246,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   BilletterieRoute: typeof BilletterieRoute
   BluesDuFleuveRoute: typeof BluesDuFleuveRoute
+  ConfidentialiteRoute: typeof ConfidentialiteRoute
   ContactRoute: typeof ContactRoute
   FormationsRoute: typeof FormationsRoute
   NannKMediaRoute: typeof NannKMediaRoute
@@ -269,6 +282,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confidentialite': {
+      id: '/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/confidentialite'
+      preLoaderRoute: typeof ConfidentialiteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blues-du-fleuve': {
@@ -394,6 +414,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   BilletterieRoute: BilletterieRoute,
   BluesDuFleuveRoute: BluesDuFleuveRoute,
+  ConfidentialiteRoute: ConfidentialiteRoute,
   ContactRoute: ContactRoute,
   FormationsRoute: FormationsRoute,
   NannKMediaRoute: NannKMediaRoute,
