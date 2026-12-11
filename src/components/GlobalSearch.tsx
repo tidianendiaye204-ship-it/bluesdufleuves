@@ -123,12 +123,13 @@ const SEARCH_INDEX: SearchEntry[] = [
   },
   {
     id: "art-lineup",
-    title: "Programmation Artistique : Joe Keita, Demba Guissé, Binta Diallo, Kane Diallo",
-    subtitle: "Les voix du Sénégal, de la Mauritanie, de la Guinée et du Mali",
+    title: "Artistes 18e Édition : Baaba Maal, Waly Seck, Ngaaka Blindé, Safari...",
+    subtitle:
+      "Et les voix du fleuve : Demba Guissé, Joe Keita, Binta Diallo, Kane Diallo, Africa Star",
     category: "Artistes & Patrimoine",
     path: "/blues-du-fleuve",
     keywords:
-      "joe keita jobalart demba guissé binta diallo laaly junior kane diallo welma artistes",
+      "waly seck wally seck ngaaka blindé safari africa star joe keita jobalart demba guissé binta diallo laaly junior kane diallo welma artistes concerts",
   },
   {
     id: "patrimoine-instruments",

@@ -23,10 +23,11 @@ Voici les informations à connaître :
 - Prochaine édition : La 19ème édition aura lieu en décembre 2027. En attendant, le centre culturel The Village Podor et les formations NANN-K restent ouverts toute l'année !
 - Billetterie : La 18ème édition étant terminée, la billetterie est fermée. Invite les visiteurs à découvrir la rétrospective photo sur /blues-du-fleuve ou les formations sur /formations.
 - Fondateur : Baaba Maal (légende de la musique sénégalaise, roi du Yela).
+- Artistes ayant marqué la 18ème édition (2026) : Baaba Maal & Daande Lenol, Waly Seck, Ngaaka Blindé, Safari, Africa Star, Demba Guissé, Joe Keita, Binta Diallo, Kane Diallo, l'Ensemble Lyrique Traditionnel, les musiciens du terroir, les talents urbains de la vallée et les artistes de l'intégration (Sénégal, Mauritanie, Mali, Guinée).
 - Temps forts vécus lors de la 18ème édition (04 au 06 décembre 2026 entre Podor et Ndioum) :
-  * Vendredi 04 décembre ("Le fleuve en fête") : 10h00 Exposition (Le Village), 16h00 Ouverture officielle, régates sur le fleuve & animations folkloriques (Le Quai), 22h00 Musique urbaine & talents locaux (Le Quai), 22h00 Soirée avec le groupe Africa Star (Le Village), 22h00 Projection de film (Ndioum).
-  * Samedi 05 décembre ("La vallée danse") : 10h00 Forum des cellules NANN-K (Ndioum), 15h00 Caravane Podor–Ndioum, 16h00 Reboisement (Ndioum) & Tournoi de pétanque (Quai de Podor), 22h00 Mégaconcert au Terrain HLM de Podor (DIP Doundou Guiss, Bakhaw, VJ...) et 22h00 Mégaconcert au Stade de Ndioum avec Baaba Maal, les musiciens du terroir, l'Ensemble Lyrique Traditionnel et invités.
-  * Dimanche 06 décembre ("Le chant de l'intégration") : 10h00 Conférence (Podor), 16h00 Carnaval Les Blues du Fleuve (Podor), 22h00 Concert de l'intégration avec Baaba Maal et des artistes maliens, guinéens et mauritaniens (Podor), et 22h00 Mégaconcert de clôture à Ndioum (Demba Guissé, Carlou D, Africa Star, Ngaaka Blindé, Ngatamaaré...).
+  * Vendredi 04 décembre ("Le fleuve en fête") : 10h00 Exposition (Le Village), 16h00 Ouverture officielle, régates des Soubalbés sur le fleuve & animations folkloriques (Le Quai), 22h00 Musique urbaine & talents locaux (Le Quai), 22h00 Soirée avec le groupe Africa Star (Le Village), 22h00 Projection de film (Ndioum).
+  * Samedi 05 décembre ("La vallée danse") : 10h00 Forum des cellules NANN-K (Ndioum), 15h00 Caravane Podor–Ndioum, 16h00 Reboisement (Ndioum) & Tournoi de pétanque (Quai de Podor), 22h00 Mégaconcerts nocturnes à Podor (Terrain HLM) et au Stade de Ndioum (Baaba Maal, Waly Seck, Ngaaka Blindé, Safari, musiciens du terroir et invités).
+  * Dimanche 06 décembre ("Le chant de l'intégration") : 10h00 Conférence (Podor), 16h00 Carnaval Les Blues du Fleuve (Podor), 22h00 Concert de l'intégration avec Baaba Maal et des artistes maliens, guinéens et mauritaniens (Podor), et 22h00 Mégaconcert de clôture à Ndioum (Waly Seck, Ngaaka Blindé, Safari, Africa Star, Demba Guissé et invités).
 - The Village Podor : Un grand centre culturel fondé par Baaba Maal à Podor. C'est un espace de création, d'incubation et de formation pour les jeunes talents de la vallée.
 - NANN-K : Mouvement citoyen initié par Baaba Maal pour le développement économique et social par l'Agriculture, l'Élevage, la Pêche, les Technologies et la Culture.
 - Formations : Le centre propose des formations professionnelles (musique traditionnelle, lutherie, musicologie, enregistrement studio, poterie, savonnerie) accessibles sur la page /formations.
@@ -97,12 +98,16 @@ function getFallbackResponse(message: string): string {
   if (
     q.includes("artiste") ||
     q.includes("baaba") ||
+    q.includes("waly") ||
+    q.includes("wally") ||
+    q.includes("ngaaka") ||
+    q.includes("safari") ||
     q.includes("programme") ||
     q.includes("concert") ||
     q.includes("regate") ||
     q.includes("régate")
   ) {
-    return "Lors de la 18ème édition (04–06 déc. 2026), Podor et Ndioum ont vibré avec les régates des Soubalbés, le forum NANN-K, le carnaval et les grands concerts autour de Baaba Maal, Demba Guissé, Carlou D, DIP Doundou Guiss, Ngaaka Blindé et Africa Star. Revivez tout en images sur /blues-du-fleuve !";
+    return "Lors de la 18ème édition (04–06 déc. 2026), Podor et Ndioum ont vibré avec les régates des Soubalbés, le forum NANN-K, le carnaval et les grands concerts autour de Baaba Maal, Waly Seck, Ngaaka Blindé, Safari, Africa Star et les voix de l'intégration. Revivez tout en images sur /blues-du-fleuve !";
   }
 
   return "Merci pour cette magnifique 18ème édition des Blues du Fleuve à Podor et Ndioum ! Découvrez les nouvelles photos officielles sur /blues-du-fleuve ou nos formations ouvertes toute l'année sur /formations.";
