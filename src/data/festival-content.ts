@@ -89,7 +89,134 @@ export const videos = [
   { title: "Festival Les Blues du Fleuve", id: "wl-zb8FPvzo" },
 ];
 
-export const galleryImages = [
+export interface GalleryImageItem {
+  id: number;
+  src: string;
+  alt: string;
+  span: string;
+  objectPosition: string;
+  edition?: "2026" | "archive";
+  category2026?: "regates" | "traditions" | "scenes";
+}
+
+export const galleryImages: GalleryImageItem[] = [
+  {
+    id: 46,
+    src: "/gal40.webp",
+    alt: "Baaba Maal lors de l'allocution officielle — 18ème édition (2026)",
+    span: "md:col-span-1 md:row-span-1",
+    objectPosition: "top",
+    edition: "2026",
+    category2026: "scenes",
+  },
+  {
+    id: 47,
+    src: "/gal41.webp",
+    alt: "Les Soubalbés au cœur des Blues du Fleuve — Quai de Podor 2026",
+    span: "md:col-span-1 md:row-span-1",
+    objectPosition: "center",
+    edition: "2026",
+    category2026: "regates",
+  },
+  {
+    id: 48,
+    src: "/gal42.webp",
+    alt: "Femmes du Fouta en tenues traditionnelles et calebasses — Édition 2026",
+    span: "md:col-span-1 md:row-span-1",
+    objectPosition: "top",
+    edition: "2026",
+    category2026: "traditions",
+  },
+  {
+    id: 49,
+    src: "/gal43.webp",
+    alt: "Élégance traditionnelle lors des soirées culturelles 2026",
+    span: "md:col-span-1 md:row-span-1",
+    objectPosition: "top",
+    edition: "2026",
+    category2026: "traditions",
+  },
+  {
+    id: 50,
+    src: "/gal44.webp",
+    alt: "Danse traditionnelle devant la tribune officielle — Édition 2026",
+    span: "md:col-span-1 md:row-span-1",
+    objectPosition: "top",
+    edition: "2026",
+    category2026: "traditions",
+  },
+  {
+    id: 51,
+    src: "/gal45.webp",
+    alt: "Cortège en boubous blancs lors du Carnaval des Blues du Fleuve 2026",
+    span: "md:col-span-1 md:row-span-1",
+    objectPosition: "top",
+    edition: "2026",
+    category2026: "traditions",
+  },
+  {
+    id: 52,
+    src: "/gal46.webp",
+    alt: "Parade nocturne et patrimoine sahélien — Édition 2026",
+    span: "md:col-span-1 md:row-span-1",
+    objectPosition: "center",
+    edition: "2026",
+    category2026: "traditions",
+  },
+  {
+    id: 53,
+    src: "/gal47.webp",
+    alt: "Masques traditionnels et percussions sur les berges du fleuve — 2026",
+    span: "md:col-span-1 md:row-span-1",
+    objectPosition: "center",
+    edition: "2026",
+    category2026: "traditions",
+  },
+  {
+    id: 54,
+    src: "/gal48.webp",
+    alt: "Cortège féminin et hommage à Fatou Boubou Maal — Édition 2026",
+    span: "md:col-span-1 md:row-span-1",
+    objectPosition: "top",
+    edition: "2026",
+    category2026: "traditions",
+  },
+  {
+    id: 55,
+    src: "/gal49.webp",
+    alt: "Ferveur médiatique et couverture presse — 18ème édition (2026)",
+    span: "md:col-span-1 md:row-span-1",
+    objectPosition: "top",
+    edition: "2026",
+    category2026: "scenes",
+  },
+  {
+    id: 56,
+    src: "/gal50.webp",
+    alt: "Pirogue Mboulal 2026 en fête sur le fleuve Sénégal",
+    span: "md:col-span-1 md:row-span-1",
+    objectPosition: "center",
+    edition: "2026",
+    category2026: "regates",
+  },
+  {
+    id: 57,
+    src: "/gal51.webp",
+    alt: "Régates traditionnelles pavoisées aux couleurs nationales — 2026",
+    span: "md:col-span-1 md:row-span-1",
+    objectPosition: "center",
+    edition: "2026",
+    category2026: "regates",
+  },
+  {
+    id: 58,
+    src: "/gal52.webp",
+    alt: "Défilé nautique des pirogues des pêcheurs Soubalbés — 2026",
+    span: "md:col-span-1 md:row-span-1",
+    objectPosition: "center",
+    edition: "2026",
+    category2026: "regates",
+  },
   {
     id: 16,
     src: "/gal10.webp",

@@ -34,11 +34,21 @@ const SEARCH_INDEX: SearchEntry[] = [
   },
   {
     id: "page-festival",
-    title: "Festival Les Blues du Fleuve (18e édition)",
-    subtitle: "04 au 06 Décembre 2026 · Podor & Ndioum",
+    title: "Festival Les Blues du Fleuve (Rétrospective 18e édition)",
+    subtitle: "Photos officielles 2026 · Podor & Ndioum · Cap sur 2027",
     category: "Pages",
     path: "/blues-du-fleuve",
-    keywords: "festival blues du fleuve podor ndioum décembre oumar wade cheikh oumar anne galerie",
+    keywords:
+      "festival blues du fleuve podor ndioum décembre oumar wade cheikh oumar anne galerie photos 2026",
+  },
+  {
+    id: "galerie-2026",
+    title: "Album Photo Officiel · 18e Édition (Décembre 2026)",
+    subtitle: "Nouveaux clichés des régates, concerts, carnaval et danses du Fouta",
+    category: "Programme & Infos",
+    path: "/blues-du-fleuve",
+    hash: "galerie",
+    keywords: "photos galerie images album 2026 régates soubalbés pirogues baaba maal carnaval",
   },
   {
     id: "page-formations",

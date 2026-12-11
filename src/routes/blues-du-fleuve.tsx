@@ -25,7 +25,11 @@ import {
   Diamond,
   Clock,
   ExternalLink,
-  Download,
+  Camera,
+  Mail,
+  CheckCircle2,
+  FileText,
+  Film,
   X,
 } from "lucide-react";
 import { useState, useEffect, useRef, type ReactNode } from "react";
@@ -40,7 +44,7 @@ import { artistes, piliers, videos, galleryImages } from "@/data/festival-conten
 import { MagneticButton } from "@/components/MagneticButton";
 import { Countdown } from "@/components/Countdown";
 import { FESTIVAL_CONFIG } from "@/config/festival";
-import { FESTIVAL_CALENDAR_EVENTS, buildGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar";
+import { subscribeNewsletterFn } from "@/routes/__root";
 
 export const Route = createFileRoute("/blues-du-fleuve")({
   head: () => {
@@ -191,6 +195,35 @@ function BluesDuFleuve() {
   const [activeDay, setActiveDay] = useState(0);
   const [trailerOpen, setTrailerOpen] = useState(false);
   const [showFullProducerMsg, setShowFullProducerMsg] = useState(false);
+  const [galleryFilter, setGalleryFilter] = useState<"all" | "2026" | "archive">("all");
+  const [subFilter2026, setSubFilter2026] = useState<
+    "all2026" | "regates" | "traditions" | "scenes"
+  >("all2026");
+  const [alertEmail, setAlertEmail] = useState("");
+  const [alertStatus, setAlertStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [alertMsg, setAlertMsg] = useState("");
+
+  const handleAlertSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAlertStatus("loading");
+    setAlertMsg("");
+    try {
+      const res = await subscribeNewsletterFn({ data: { email: alertEmail } });
+      if (res.error) {
+        setAlertStatus("error");
+        setAlertMsg(res.error);
+      } else {
+        setAlertStatus("success");
+        setAlertMsg(
+          "Merci ! Vous serez informé dès la mise en ligne de l'Aftermovie 2026 et des dates 2027.",
+        );
+        setAlertEmail("");
+      }
+    } catch {
+      setAlertStatus("error");
+      setAlertMsg("Une erreur est survenue. Veuillez réessayer.");
+    }
+  };
 
   const { scrollYProgress: pageScrollProgress } = useScroll();
   const smoothPageProgress = useSpring(pageScrollProgress, {
@@ -319,8 +352,8 @@ function BluesDuFleuve() {
                 className="h-14 sm:h-20 w-auto object-contain rounded-xl shadow-[0_12px_35px_rgba(0,0,0,0.45)]"
               />
               <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/35 bg-[#04111f]/70 backdrop-blur-xl px-4 py-2 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.22em] text-sky-200">
-                <span className="h-2 w-2 rounded-full bg-sky-400 animate-pulse shrink-0" />
-                <span>18ème Édition · 04–06 Déc 2026</span>
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                <span>Rétrospective · 18ème Édition (04–06 Déc 2026)</span>
               </div>
             </motion.div>
 
@@ -334,10 +367,11 @@ function BluesDuFleuve() {
 
             {/* Une seule phrase d'accroche claire et lisible */}
             <p className="text-base sm:text-xl text-white/90 font-serif leading-relaxed max-w-xl drop-shadow">
-              Trois jours de musique, de culture et d&apos;intégration entre{" "}
+              Retour en images sur trois jours inoubliables entre{" "}
               <strong className="font-bold text-sky-300">Podor</strong> et{" "}
-              <strong className="font-bold text-sky-300">Ndioum</strong>, portés par{" "}
-              <strong className="font-bold text-white">Baaba Maal</strong>.
+              <strong className="font-bold text-sky-300">Ndioum</strong> autour de{" "}
+              <strong className="font-bold text-white">Baaba Maal</strong>. Cap sur la 19ème édition
+              !
             </p>
 
             {/* Deux boutons d'action clairs */}
@@ -348,35 +382,35 @@ function BluesDuFleuve() {
               className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5"
             >
               <MagneticButton>
-                <button
-                  type="button"
-                  onClick={() => setTrailerOpen(true)}
+                <a
+                  href="#galerie"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setGalleryFilter("2026");
+                    document.getElementById("galerie")?.scrollIntoView({ behavior: "smooth" });
+                  }}
                   className="inline-flex items-center justify-center gap-2.5 w-full sm:w-fit bg-sky-500 hover:bg-sky-400 px-7 py-4 rounded-full text-white font-black uppercase tracking-[0.18em] text-xs shadow-[0_12px_35px_rgba(14,165,233,0.45)] transition-all cursor-pointer"
                 >
-                  <Play size={15} className="shrink-0 fill-current" />
-                  <span>Bande-Annonce 2026</span>
-                </button>
+                  <Camera size={15} className="shrink-0" />
+                  <span>Photos Édition 2026</span>
+                </a>
               </MagneticButton>
 
               <MagneticButton>
-                <a
-                  href="#programme"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById("programme")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="inline-flex items-center justify-center gap-2.5 w-full sm:w-fit bg-[#04111f]/70 hover:bg-[#04111f]/90 backdrop-blur-xl border border-white/25 px-7 py-4 rounded-full text-white font-bold uppercase tracking-[0.18em] text-xs transition-all"
+                <button
+                  type="button"
+                  onClick={() => setTrailerOpen(true)}
+                  className="inline-flex items-center justify-center gap-2.5 w-full sm:w-fit bg-[#04111f]/70 hover:bg-[#04111f]/90 backdrop-blur-xl border border-white/25 px-7 py-4 rounded-full text-white font-bold uppercase tracking-[0.18em] text-xs transition-all cursor-pointer"
                 >
-                  <Calendar size={15} className="shrink-0 text-sky-300" />
-                  <span>{t("festival.viewProgram")}</span>
-                  <ArrowRight size={15} className="shrink-0" />
-                </a>
+                  <Play size={15} className="shrink-0 text-sky-300 fill-current" />
+                  <span>Film &amp; Bande-Annonce</span>
+                </button>
               </MagneticButton>
             </motion.div>
           </div>
         </div>
 
-        {/* ── BARRE BASSE COMPACTE : PODOR · NDIOUM + COMPTE À REBOURS ── */}
+        {/* ── BARRE BASSE COMPACTE : BILAN PODOR · NDIOUM + CAP 2027 ── */}
         <div className="container-page pb-8 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -392,7 +426,7 @@ function BluesDuFleuve() {
                   </div>
                   <div>
                     <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-sky-300">
-                      04 au 06 Décembre 2026
+                      18e Édition · 04–06 Déc. 2026
                     </p>
                     <p className="font-display text-lg sm:text-2xl font-black text-white leading-tight">
                       Podor &amp; Ndioum
@@ -432,11 +466,11 @@ function BluesDuFleuve() {
           {[0, 1].map((dup) => (
             <div key={dup} className="flex items-center gap-10">
               {[
-                "FESTIVAL INTERNATIONAL LES BLUES DU FLEUVE",
-                "18ÈME ÉDITION · 04 AU 06 DÉCEMBRE 2026",
+                "MERCI À TOUS · 18ÈME ÉDITION COURONNÉE DE SUCCÈS",
+                "NOUVELLES PHOTOS OFFICIELLES 2026 DISPONIBLES",
                 "PODOR & NDIOUM · VALLÉE DU FLEUVE SÉNÉGAL",
                 "CO-PRODUCTION MARVA GROUP & BAABA MAAL",
-                "CULTURE · SÉCURITÉ · ENVIRONNEMENT · SOLIDARITÉ",
+                "CAP SUR LA 19ÈME ÉDITION EN DÉCEMBRE 2027",
               ].map((item) => (
                 <span
                   key={`${dup}-${item}`}
@@ -659,11 +693,11 @@ function BluesDuFleuve() {
             </span>
           </div>
           <AutoScrollStrip direction="left" speed={42} className="px-4">
-            {[...galleryImages.slice(0, 10), ...galleryImages.slice(0, 10)].map((img, i) => (
+            {[...galleryImages.slice(0, 13), ...galleryImages.slice(0, 13)].map((img, i) => (
               <button
                 key={`strip-${i}-${img.id}`}
                 type="button"
-                onClick={() => openLightbox(i % 10)}
+                onClick={() => openLightbox(i % 13)}
                 className="relative h-52 sm:h-60 w-auto rounded-2xl overflow-hidden border border-border shadow-md group cursor-pointer shrink-0 bg-[#04111f]"
               >
                 <img
@@ -672,6 +706,11 @@ function BluesDuFleuve() {
                   loading="lazy"
                   className="h-full w-auto block transition-transform duration-700 group-hover:scale-105"
                 />
+                {img.edition === "2026" && (
+                  <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-sky-500/90 backdrop-blur-md text-[9px] font-black uppercase tracking-widest text-white shadow">
+                    Édition 2026
+                  </span>
+                )}
                 <div className="absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
                   <span className="text-xs font-semibold text-white line-clamp-1">{img.alt}</span>
                 </div>
@@ -1236,14 +1275,15 @@ function BluesDuFleuve() {
             <div className="inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-sm mb-6">
               <Calendar size={14} className="text-primary" />
               <span className="text-xs uppercase tracking-[0.28em] text-primary font-extrabold">
-                Du 04 au 06 décembre 2026 · Podor · Ndioum · 18ème édition
+                Rétrospective · 04 au 06 décembre 2026 · Podor &amp; Ndioum · 18ème édition
               </span>
             </div>
             <h2 className="luxury-text text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-foreground uppercase tracking-tighter mb-4">
-              3 jours au rythme du <span className="text-primary">fleuve</span>
+              Retour sur 3 jours au rythme du <span className="text-primary">fleuve</span>
             </h2>
             <p className="text-lg sm:text-xl text-muted-foreground font-serif max-w-2xl mx-auto">
-              Trois jours entre Podor et Ndioum : musique, culture, patrimoine et intégration.
+              Revivez le programme complet qui a uni Podor et Ndioum autour de la musique, du
+              patrimoine et de l&apos;intégration.
             </p>
           </motion.div>
 
@@ -1262,37 +1302,25 @@ function BluesDuFleuve() {
                 </span>
                 <div>
                   <span className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-sky-300 block">
-                    Bande-Annonce Officielle · 18ème Édition
+                    Film &amp; Bande-Annonce Officielle · 18ème Édition
                   </span>
                   <h3 className="font-display text-base sm:text-lg font-bold text-white">
                     Les Blues du Fleuve 2026 — De Podor à Ndioum
                   </h3>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    downloadIcsFile(
-                      FESTIVAL_CALENDAR_EVENTS.podorNdioum,
-                      "blues-du-fleuve-podor-ndioum-2026.ics",
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider transition cursor-pointer"
-                >
-                  <Download size={12} className="text-sky-300" />
-                  <span>{t("festival.calendarIcs", "Agenda (.ics)")}</span>
-                </button>
-                <a
-                  href={buildGoogleCalendarUrl(FESTIVAL_CALENDAR_EVENTS.podorNdioum)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider transition"
-                >
-                  <Calendar size={12} className="text-sky-300" />
-                  <span>{t("festival.calendarGoogle", "Google Agenda")}</span>
-                </a>
-              </div>
+              <a
+                href="#galerie"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setGalleryFilter("2026");
+                  document.getElementById("galerie")?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-[11px] font-extrabold uppercase tracking-wider transition cursor-pointer"
+              >
+                <Camera size={13} />
+                <span>Voir l&apos;Album Photo 2026</span>
+              </a>
             </div>
             <div className="aspect-video w-full bg-black relative">
               <iframe
@@ -1673,32 +1701,53 @@ function BluesDuFleuve() {
             );
           })()}
 
-          {/* ──── L'AMBIANCE : CE QUI VOUS ATTEND ──── */}
+          {/* ──── MOMENTS FORTS 2026 : L'ALBUM DE LA 18ÈME ÉDITION ──── */}
           <div className="mt-14 rounded-3xl bg-[#04111f] text-white border border-sky-400/25 p-6 sm:p-10 shadow-xl">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
               <div>
                 <span className="text-xs font-extrabold uppercase tracking-[0.3em] text-sky-300 block mb-1">
-                  L&apos;ambiance
+                  Moments Forts · Édition 2026
                 </span>
                 <h3 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight">
-                  Ce qui vous <span className="text-sky-400">attend</span>
+                  Le Fouta a <span className="text-sky-400">vibré</span>
                 </h3>
                 <p className="text-sm sm:text-base text-white/75 font-serif mt-1">
-                  Régates, danses, masques et grands concerts : le Fouta vibre au rythme du fleuve.
+                  Allocutions, régates des Soubalbés, danses, masques et carnaval entre Podor et
+                  Ndioum.
                 </p>
               </div>
               <span className="text-[11px] uppercase tracking-widest text-sky-300/80 font-bold">
-                Photos des éditions précédentes · Global Image
+                Photos officielles 18ème édition · NANN-K Media
               </span>
             </div>
 
             {(() => {
               const ambianceShots = [
-                { src: "/gal10.webp", caption: "Troupe en tenues colorées au bord du fleuve" },
-                { src: "/gal19.webp", caption: "Baaba Maal et la ferveur du fleuve" },
-                { src: "/gal14.webp", caption: "Équipe de pagayeurs pendant les régates" },
-                { src: "/gal12.webp", caption: "Danseuses en tenue traditionnelle" },
-                { src: "/gal16.webp", caption: "Festivalières en tenue traditionnelle" },
+                {
+                  src: "/gal40.webp",
+                  caption: "Baaba Maal lors de l'allocution officielle 2026",
+                  lightboxIdx: 0,
+                },
+                {
+                  src: "/gal41.webp",
+                  caption: "Les Soubalbés au cœur des Blues du Fleuve — Quai de Podor",
+                  lightboxIdx: 1,
+                },
+                {
+                  src: "/gal42.webp",
+                  caption: "Femmes du Fouta en tenues traditionnelles et calebasses",
+                  lightboxIdx: 2,
+                },
+                {
+                  src: "/gal44.webp",
+                  caption: "Danse traditionnelle devant la tribune officielle",
+                  lightboxIdx: 4,
+                },
+                {
+                  src: "/gal47.webp",
+                  caption: "Masques traditionnels et percussions sur les berges",
+                  lightboxIdx: 7,
+                },
               ];
 
               return (
@@ -1707,9 +1756,11 @@ function BluesDuFleuve() {
                   <div className="lg:hidden -mx-2">
                     <AutoScrollStrip direction="left" speed={36} className="px-2">
                       {[...ambianceShots, ...ambianceShots].map((shot, idx) => (
-                        <div
+                        <button
                           key={`${shot.caption}-${idx}`}
-                          className="group relative rounded-2xl overflow-hidden border border-white/12 bg-black w-56 sm:w-64 aspect-4/5 shrink-0"
+                          type="button"
+                          onClick={() => openLightbox(shot.lightboxIdx)}
+                          className="group relative text-left rounded-2xl overflow-hidden border border-white/12 bg-black w-56 sm:w-64 aspect-4/5 shrink-0 cursor-pointer"
                         >
                           <img
                             src={shot.src}
@@ -1722,7 +1773,7 @@ function BluesDuFleuve() {
                               {shot.caption}
                             </p>
                           </div>
-                        </div>
+                        </button>
                       ))}
                     </AutoScrollStrip>
                   </div>
@@ -1730,9 +1781,11 @@ function BluesDuFleuve() {
                   {/* Desktop : grille panoramique 5 colonnes */}
                   <div className="hidden lg:grid lg:grid-cols-5 gap-3.5">
                     {ambianceShots.map((shot) => (
-                      <div
+                      <button
                         key={shot.caption}
-                        className="group relative rounded-2xl overflow-hidden border border-white/12 bg-black aspect-4/5"
+                        type="button"
+                        onClick={() => openLightbox(shot.lightboxIdx)}
+                        className="group relative text-left rounded-2xl overflow-hidden border border-white/12 bg-black aspect-4/5 cursor-pointer"
                       >
                         <img
                           src={shot.src}
@@ -1745,7 +1798,7 @@ function BluesDuFleuve() {
                             {shot.caption}
                           </p>
                         </div>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </>
@@ -1960,10 +2013,10 @@ function BluesDuFleuve() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-white/10 mb-7">
               <div>
                 <span className="text-[10px] font-extrabold uppercase tracking-[0.28em] text-sky-300 block mb-1.5">
-                  Scènes de Podor &amp; Ndioum · 04 au 06 Décembre
+                  Scènes de Podor &amp; Ndioum · 04 au 06 Décembre 2026
                 </span>
                 <h3 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
-                  Également à l&apos;affiche <span className="text-sky-400">cette année</span>
+                  Ils ont fait vibrer <span className="text-sky-400">cette 18e édition</span>
                 </h3>
               </div>
               <span className="text-xs text-white/65 font-serif italic">
@@ -2043,79 +2096,207 @@ function BluesDuFleuve() {
         </div>
       </section>
 
-      {/* ──────────────────── GALERIE : BENTO ICONIQUE + DOUBLE PELLICULE EN SENS CONTRAIRE ──────────────────── */}
-      <section className="relative border-b border-border bg-background overflow-hidden py-24 md:py-28">
-        <div className="container-page relative z-10 mb-14">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.8 }}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-6"
-          >
-            <div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-sm mb-5">
-                <Palette size={14} className="text-primary" />
-                <span className="text-xs uppercase tracking-[0.35em] text-primary font-bold">
-                  {t("festival.visualMemories")}
-                </span>
-              </div>
-              <h2 className="luxury-text text-4xl sm:text-5xl lg:text-6xl font-black text-foreground uppercase tracking-tighter mb-2">
-                {t("festival.imageGallery")}
-              </h2>
-              <p className="text-base sm:text-lg text-muted-foreground font-serif">
-                {t("festival.gallerySubtitle")} — Cliquez sur n&apos;importe quel cliché pour
-                l&apos;explorer en plein écran.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openLightbox(0)}
-              className="inline-flex items-center gap-2 rounded-full bg-primary text-white px-6 py-3 text-xs font-black uppercase tracking-widest hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 self-start md:self-auto cursor-pointer"
-            >
-              <Sparkles size={14} />
-              <span>Ouvrir le Diaporama ({galleryImages.length} photos)</span>
-            </button>
-          </motion.div>
+      {/* ──────────────────── GALERIE : NOUVEAUTÉS 2026 + BENTO ICONIQUE + DOUBLE PELLICULE ──────────────────── */}
+      <section
+        id="galerie"
+        className="relative border-b border-border bg-background overflow-hidden py-24 md:py-28"
+      >
+        {(() => {
+          const all2026 = galleryImages
+            .map((img, globalIdx) => ({ img, globalIdx }))
+            .filter(({ img }) => img.edition === "2026");
+          const new2026Count = all2026.length;
+          const archiveCount = galleryImages.length - new2026Count;
+          const regatesCount = all2026.filter(({ img }) => img.category2026 === "regates").length;
+          const traditionsCount = all2026.filter(
+            ({ img }) => img.category2026 === "traditions",
+          ).length;
+          const scenesCount = all2026.filter(({ img }) => img.category2026 === "scenes").length;
 
-          {/* Mosaïque Masonry sans aucune coupure (proportions 100% respectées) */}
-          <div className="mt-10 columns-1 sm:columns-2 lg:columns-4 gap-4 space-y-4">
-            {galleryImages.slice(0, 8).map((img, idx) => (
+          const masonryItems =
+            galleryFilter === "2026"
+              ? subFilter2026 === "all2026"
+                ? all2026
+                : all2026.filter(({ img }) => img.category2026 === subFilter2026)
+              : galleryFilter === "archive"
+                ? galleryImages
+                    .map((img, globalIdx) => ({ img, globalIdx }))
+                    .filter(({ img }) => img.edition !== "2026")
+                    .slice(0, 12)
+                : galleryImages.slice(0, 12).map((img, globalIdx) => ({ img, globalIdx }));
+
+          return (
+            <div className="container-page relative z-10 mb-14">
               <motion.div
-                key={`bento-${img.id}`}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.06 }}
-                onClick={() => openLightbox(idx)}
-                className="group relative break-inside-avoid rounded-2xl overflow-hidden border border-border cursor-pointer shadow-lg bg-[#04111f]"
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: 0.8 }}
+                className="flex flex-col md:flex-row md:items-end justify-between gap-6"
               >
-                <img
-                  src={img.src}
-                  alt={img.alt}
-                  loading="lazy"
-                  className="w-full h-auto block transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/85 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between gap-3 p-4">
-                  <span className="text-xs font-bold text-white line-clamp-2">{img.alt}</span>
-                  <span className="h-8 w-8 rounded-full bg-sky-500/90 text-white flex items-center justify-center shrink-0">
-                    <Zap size={14} />
-                  </span>
+                <div>
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-sm mb-5">
+                    <Camera size={14} className="text-primary" />
+                    <span className="text-xs uppercase tracking-[0.3em] text-primary font-bold">
+                      Nouveaux clichés officiels 2026 ajoutés
+                    </span>
+                  </div>
+                  <h2 className="luxury-text text-4xl sm:text-5xl lg:text-6xl font-black text-foreground uppercase tracking-tighter mb-2">
+                    {t("festival.imageGallery")}
+                  </h2>
+                  <p className="text-base sm:text-lg text-muted-foreground font-serif">
+                    Explorez les photos inédites de la 18ème édition (Podor &amp; Ndioum 2026) et
+                    les archives historiques du festival.
+                  </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => openLightbox(0)}
+                  className="inline-flex items-center gap-2 rounded-full bg-primary text-white px-6 py-3 text-xs font-black uppercase tracking-widest hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 self-start md:self-auto cursor-pointer"
+                >
+                  <Sparkles size={14} />
+                  <span>Ouvrir le Diaporama ({galleryImages.length} photos)</span>
+                </button>
               </motion.div>
-            ))}
-          </div>
-        </div>
+
+              {/* Filtres d'album : Tout voir | Nouveautés 2026 | Archives */}
+              <div className="mt-8 flex flex-wrap items-center gap-2.5">
+                {[
+                  { id: "all" as const, label: `Tout l'album (${galleryImages.length})` },
+                  { id: "2026" as const, label: `Nouveautés · Édition 2026 (${new2026Count})` },
+                  { id: "archive" as const, label: `Archives du Fleuve (${archiveCount})` },
+                ].map((tab) => {
+                  const active = galleryFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setGalleryFilter(tab.id);
+                        if (tab.id !== "2026") setSubFilter2026("all2026");
+                      }}
+                      className={`px-4 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider border transition-all cursor-pointer ${
+                        active
+                          ? "bg-primary text-white border-primary shadow-md shadow-primary/20"
+                          : "bg-card text-muted-foreground border-border hover:border-primary/40 hover:text-foreground"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Sous-filtres thématiques de l'Édition 2026 */}
+              {galleryFilter === "2026" && (
+                <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                  {[
+                    { id: "all2026" as const, label: `Tous (${new2026Count})` },
+                    { id: "regates" as const, label: `Régates & Fleuve (${regatesCount})` },
+                    {
+                      id: "traditions" as const,
+                      label: `Carnaval & Traditions (${traditionsCount})`,
+                    },
+                    {
+                      id: "scenes" as const,
+                      label: `Scènes & Artistes (${scenesCount} · suite à venir)`,
+                    },
+                  ].map((sub) => {
+                    const activeSub = subFilter2026 === sub.id;
+                    return (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        onClick={() => setSubFilter2026(sub.id)}
+                        className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold border transition-all cursor-pointer ${
+                          activeSub
+                            ? "bg-[#04111f] text-sky-300 border-sky-400 shadow-sm"
+                            : "bg-muted/50 text-muted-foreground border-border hover:text-foreground"
+                        }`}
+                      >
+                        {sub.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Mosaïque Masonry sans aucune coupure (proportions 100% respectées) */}
+              <div className="mt-8 columns-1 sm:columns-2 lg:columns-4 gap-4 space-y-4">
+                {masonryItems.map(({ img, globalIdx }, idx) => (
+                  <motion.div
+                    key={`bento-${galleryFilter}-${subFilter2026}-${img.id}`}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: Math.min(idx * 0.04, 0.35) }}
+                    onClick={() => openLightbox(globalIdx)}
+                    className="group relative break-inside-avoid rounded-2xl overflow-hidden border border-border cursor-pointer shadow-lg bg-[#04111f]"
+                  >
+                    <img
+                      src={img.src}
+                      alt={img.alt}
+                      loading="lazy"
+                      className="w-full h-auto block transition-transform duration-700 group-hover:scale-105"
+                    />
+                    {img.edition === "2026" && (
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-sky-500/90 backdrop-blur-md border border-sky-300/40 text-[9px] font-black uppercase tracking-widest text-white shadow">
+                        Édition 2026
+                      </span>
+                    )}
+                    <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between gap-3 p-4">
+                      <span className="text-xs font-bold text-white line-clamp-2">{img.alt}</span>
+                      <span className="h-8 w-8 rounded-full bg-sky-500/90 text-white flex items-center justify-center shrink-0">
+                        <Zap size={14} />
+                      </span>
+                    </div>
+                  </motion.div>
+                ))}
+
+                {/* Carte d'annonce des prochaines photos de concerts (Baaba Maal & Artistes) */}
+                {galleryFilter === "2026" &&
+                  (subFilter2026 === "scenes" || subFilter2026 === "all2026") && (
+                    <div className="break-inside-avoid rounded-2xl border border-sky-400/35 bg-[#04111f] text-white p-6 shadow-lg space-y-3">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/35 text-[10px] font-black uppercase tracking-widest text-sky-300">
+                        <Camera size={12} />
+                        <span>Prochain arrivage HD</span>
+                      </div>
+                      <h3 className="font-display text-lg font-bold leading-snug">
+                        Concerts Live de Baaba Maal &amp; Artistes Invités
+                      </h3>
+                      <p className="text-xs text-white/75 font-serif leading-relaxed">
+                        Les clichés officiels des mégaconcerts nocturnes de Podor et Ndioum sont en
+                        cours de sélection par <strong>NANN-K Media</strong> et seront ajoutés très
+                        bientôt.
+                      </p>
+                      <a
+                        href="#cap-2027"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          document
+                            .getElementById("cap-2027")
+                            ?.scrollIntoView({ behavior: "smooth" });
+                        }}
+                        className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-sky-300 hover:text-white transition"
+                      >
+                        <span>Être notifié de la mise en ligne</span>
+                        <ArrowRight size={13} />
+                      </a>
+                    </div>
+                  )}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Double Pellicule Cinéma en Mouvement Contraire + Swipe Tactile sur Mobile */}
         <div className="space-y-4">
           {/* Ruban 1 : glissement fluide vers la gauche */}
           <AutoScrollStrip direction="left" speed={42} className="px-4">
-            {[...galleryImages.slice(8, 20), ...galleryImages.slice(8, 20)].map((img, i) => (
+            {[...galleryImages.slice(12, 32), ...galleryImages.slice(12, 32)].map((img, i) => (
               <button
                 key={`row1-${i}-${img.id}`}
                 type="button"
-                onClick={() => openLightbox(8 + (i % 12))}
+                onClick={() => openLightbox(12 + (i % 20))}
                 className="group relative h-52 sm:h-64 w-auto rounded-2xl overflow-hidden border border-border shrink-0 cursor-pointer shadow-md bg-[#04111f]"
               >
                 <img
@@ -2124,6 +2305,11 @@ function BluesDuFleuve() {
                   loading="lazy"
                   className="h-full w-auto block transition-transform duration-700 group-hover:scale-105"
                 />
+                {img.edition === "2026" && (
+                  <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-sky-500/90 backdrop-blur-md text-[9px] font-black uppercase tracking-widest text-white shadow">
+                    Édition 2026
+                  </span>
+                )}
                 <div className="absolute inset-0 bg-linear-to-t from-[#04111f]/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3.5">
                   <span className="text-xs font-bold text-white line-clamp-1">{img.alt}</span>
                 </div>
@@ -2133,13 +2319,13 @@ function BluesDuFleuve() {
 
           {/* Ruban 2 : glissement fluide en sens inverse (vers la droite) */}
           <AutoScrollStrip direction="right" speed={38} className="px-4">
-            {[...galleryImages.slice(20), ...galleryImages.slice(20)].map((img, i) => {
-              const sliceLen = Math.max(1, galleryImages.length - 20);
+            {[...galleryImages.slice(32), ...galleryImages.slice(32)].map((img, i) => {
+              const sliceLen = Math.max(1, galleryImages.length - 32);
               return (
                 <button
                   key={`row2-${i}-${img.id}`}
                   type="button"
-                  onClick={() => openLightbox(20 + (i % sliceLen))}
+                  onClick={() => openLightbox(32 + (i % sliceLen))}
                   className="group relative h-52 sm:h-64 w-auto rounded-2xl overflow-hidden border border-border shrink-0 cursor-pointer shadow-md bg-[#04111f]"
                 >
                   <img
@@ -2299,6 +2485,135 @@ function BluesDuFleuve() {
               </div>
             </div>
           </div>
+
+          {/* Encart : Aftermovie Officiel & Concerts Live 2026 en salle de montage */}
+          <div className="mt-8 rounded-3xl border border-sky-400/30 bg-white/[0.04] backdrop-blur-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="flex items-start gap-4">
+              <div className="h-12 w-12 rounded-2xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0">
+                <Film size={22} />
+              </div>
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.24em] text-sky-300 block mb-1">
+                  En salle de montage · NANN-K Media
+                </span>
+                <h3 className="font-display text-lg sm:text-xl font-bold text-white">
+                  Aftermovie Officiel 2026 &amp; Concerts Live de Baaba Maal
+                </h3>
+                <p className="text-xs sm:text-sm text-white/75 font-serif mt-1 max-w-2xl leading-relaxed">
+                  Les vidéos intégrales des mégaconcerts de Ndioum et Podor ainsi que le film
+                  officiel de la 18ème édition arrivent très prochainement.
+                </p>
+              </div>
+            </div>
+            <a
+              href="#cap-2027"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById("cap-2027")?.scrollIntoView({ behavior: "smooth" });
+              }}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold uppercase tracking-widest transition shrink-0 cursor-pointer"
+            >
+              <span>Être alerté dès la sortie</span>
+              <ArrowRight size={14} />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ──────────────────── MERCI AU FOUTA & CAP SUR LA 19ÈME ÉDITION (2027) ──────────────────── */}
+      <section
+        id="cap-2027"
+        className="relative py-20 md:py-24 bg-background border-b border-border overflow-hidden"
+      >
+        <div className="container-page relative z-10">
+          <div className="rounded-3xl border border-sky-400/30 bg-[#04111f] text-white p-6 sm:p-10 lg:p-12 shadow-2xl relative overflow-hidden">
+            <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
+            <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-10">
+              <div className="lg:col-span-7 space-y-4">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10px] font-extrabold uppercase tracking-[0.24em]">
+                  <CheckCircle2 size={13} />
+                  <span>Remerciements Officiels · 18ème Édition</span>
+                </div>
+                <h2 className="luxury-text text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-white">
+                  Merci au Fouta · <span className="text-sky-400">Cap sur 2027</span>
+                </h2>
+                <p className="text-sm sm:text-base text-white/80 font-serif leading-relaxed">
+                  <strong>Baaba Maal</strong>, le producteur exécutif <strong>Oumar Wade</strong>,{" "}
+                  <strong>MARVA Group</strong> et le centre culturel <strong>The Village</strong>{" "}
+                  remercient chaleureusement les populations de <strong>Podor</strong> et{" "}
+                  <strong>Ndioum</strong>, la communauté des pêcheurs <strong>Soubalbés</strong>, le
+                  parrain <strong>Dr. Cheikh Oumar Anne</strong>, les artistes venus du Sénégal, de
+                  la Mauritanie, du Mali et de la Guinée, ainsi que tous les festivaliers et médias.
+                </p>
+                <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-bold text-sky-300">
+                  <span className="px-3 py-1 rounded-full bg-white/8 border border-white/12">
+                    Podor &amp; Ndioum unis
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-white/8 border border-white/12">
+                    4 Pays du Fleuve
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-white/8 border border-white/12">
+                    Rendez-vous en Décembre 2027 (19e Édition)
+                  </span>
+                </div>
+              </div>
+
+              {/* Alerte Aftermovie 2026 & 19e Édition 2027 */}
+              <div className="lg:col-span-5 rounded-2xl border border-white/15 bg-white/[0.05] backdrop-blur-xl p-5 sm:p-6 space-y-3.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-9 w-9 rounded-xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0">
+                    <Mail size={16} />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-sky-300 block">
+                      Alerte Avant-Première
+                    </span>
+                    <h3 className="font-display text-base sm:text-lg font-bold text-white">
+                      Aftermovie 2026 &amp; Dates 2027
+                    </h3>
+                  </div>
+                </div>
+                <p className="text-xs text-white/75 font-serif leading-relaxed">
+                  Laissez votre email pour être averti dès l&apos;ajout des nouvelles photos de
+                  concerts, de l&apos;Aftermovie officiel et de l&apos;ouverture de la 19ème édition
+                  :
+                </p>
+                <form onSubmit={handleAlertSubscribe} className="flex flex-col sm:flex-row gap-2.5">
+                  <input
+                    type="email"
+                    required
+                    value={alertEmail}
+                    onChange={(e) => setAlertEmail(e.target.value)}
+                    placeholder="votre@email.com"
+                    className="flex-1 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/45 outline-none focus:border-sky-400"
+                  />
+                  <button
+                    type="submit"
+                    disabled={alertStatus === "loading"}
+                    className="rounded-full bg-sky-500 hover:bg-sky-400 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition disabled:opacity-50 cursor-pointer shrink-0"
+                  >
+                    {alertStatus === "loading" ? "Envoi..." : "M'alerter"}
+                  </button>
+                </form>
+                {alertMsg && (
+                  <p
+                    className={`text-xs font-semibold ${
+                      alertStatus === "success" ? "text-emerald-400" : "text-red-400"
+                    }`}
+                  >
+                    {alertMsg}
+                  </p>
+                )}
+                <p className="text-[10px] text-white/50 leading-snug">
+                  Protégé conformément à notre{" "}
+                  <Link to="/confidentialite" className="text-sky-300 hover:underline">
+                    Politique de confidentialité
+                  </Link>
+                  .
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -2349,7 +2664,7 @@ function BluesDuFleuve() {
                 title: t("festival.practicalCard2Title", "Où loger sur place"),
                 desc: t(
                   "festival.practicalCard2Desc",
-                  "Maisons d'hôtes historiques sur les quais de Podor, hôtels et campements à Podor et Ndioum, ainsi que l'accueil traditionnel chez l'habitant. Pensez à réserver tôt pour le week-end du 04 au 06 décembre.",
+                  "Maisons d'hôtes historiques sur les quais de Podor, hôtels et campements à Podor et Ndioum, ainsi que l'accueil traditionnel chez l'habitant toute l'année et lors de la prochaine édition en décembre 2027.",
                 ),
               },
               {
@@ -2389,23 +2704,30 @@ function BluesDuFleuve() {
             ))}
           </div>
 
-          {/* Barre d'actions rapides : Google Maps, Contact & Billetterie */}
-          <div className="mt-10 p-6 sm:p-8 rounded-3xl bg-white/[0.05] border border-sky-400/25 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div>
+          {/* Espace Presse, Kit Média Post-Festival & Actions Rapides */}
+          <div className="mt-10 p-6 sm:p-8 rounded-3xl bg-white/[0.05] border border-sky-400/25 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-1.5 max-w-2xl">
+              <div className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.24em] text-sky-300">
+                <FileText size={13} className="text-sky-400" />
+                <span>Espace Presse &amp; Médias · Crédit officiel : NANN-K Media</span>
+              </div>
               <h3 className="font-display text-xl sm:text-2xl font-bold text-white">
-                {t(
-                  "festival.practicalHelpTitle",
-                  "Besoin d'aide pour organiser votre déplacement ou accréditation presse ?",
-                )}
+                Journalistes, médias ou partenaires de la 19ème édition ?
               </h3>
-              <p className="text-sm text-white/70 font-serif mt-1">
-                {t(
-                  "festival.practicalHelpDesc",
-                  "Notre équipe à Podor vous accompagne pour les groupes, partenaires et visiteurs.",
-                )}
+              <p className="text-sm text-white/70 font-serif">
+                Demandez le dossier bilan de la 18ème édition, les photos HD officielles sous crédit{" "}
+                <strong>NANN-K Media</strong> ou préparez votre partenariat 2027 avec notre équipe à
+                Podor.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href="mailto:contact@levillagepodor.com?subject=Demande%20Kit%20Presse%20%2F%20M%C3%A9dias%20-%20Les%20Blues%20du%20Fleuve"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold uppercase tracking-widest transition"
+              >
+                <Mail size={14} className="text-sky-400" />
+                <span>Kit Presse HD</span>
+              </a>
               <a
                 href="https://www.google.com/maps/search/?api=1&query=Podor+Senegal"
                 target="_blank"
@@ -2667,7 +2989,11 @@ function BluesDuFleuve() {
       </AnimatePresence>
 
       <Lightbox
-        images={galleryImages.map((img) => ({ src: img.src, alt: img.alt }))}
+        images={galleryImages.map((img) => ({
+          src: img.src,
+          alt: img.alt,
+          badge: img.edition === "2026" ? "Édition 2026 · NANN-K Media" : undefined,
+        }))}
         initialIndex={lightboxIndex}
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}

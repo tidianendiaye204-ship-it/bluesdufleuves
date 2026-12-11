@@ -138,23 +138,24 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Colonne 3 : Temps Forts & Liens Officiels (2 cols) */}
+          {/* Colonne 3 : Rétrospective & Liens Officiels (2 cols) */}
           <div className="lg:col-span-2">
             <h2 className="text-[11px] font-black uppercase tracking-[0.25em] text-sky-300 mb-5">
-              Temps Forts 2026
+              Édition 2026 &amp; Suite
             </h2>
             <ul className="space-y-3 text-sm">
               <li>
                 <Link
                   to="/blues-du-fleuve"
+                  hash="galerie"
                   onClick={scrollToTop}
                   className="block rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 p-3 transition-colors"
                 >
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-sky-300">
-                    <Calendar size={11} /> 04–06 Déc 2026
+                    <Calendar size={11} /> Rétrospective 2026
                   </span>
                   <span className="mt-1 block text-xs font-semibold text-white">
-                    18ème Édition · Podor
+                    Photos 18ème Édition · Podor &amp; Ndioum
                   </span>
                 </Link>
               </li>

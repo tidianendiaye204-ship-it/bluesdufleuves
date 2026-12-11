@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Play, Tv, Film, Sparkles } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Play, Tv, Film, Sparkles, Camera, Clock } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import useEmblaCarousel from "embla-carousel-react";
@@ -255,6 +255,38 @@ function NannkaTV() {
               </span>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* ──────────────── EN SALLE DE MONTAGE : ÉDITION 2026 ──────────────── */}
+      <section className="container-page pb-14">
+        <div className="rounded-3xl border border-sky-400/30 bg-[#04111f] text-white p-6 sm:p-8 shadow-xl relative overflow-hidden">
+          <div className="absolute -top-20 right-10 w-72 h-72 rounded-full bg-sky-500/12 blur-3xl pointer-events-none" />
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-[10px] font-black uppercase tracking-[0.22em] text-sky-300">
+                <Clock size={12} className="text-sky-400" />
+                <span>En salle de montage · NANN-K Media</span>
+              </div>
+              <h2 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight">
+                Aftermovie &amp; Concerts Live <span className="text-sky-400">Édition 2026</span>
+              </h2>
+              <p className="text-sm sm:text-base text-white/80 font-serif leading-relaxed">
+                Les captations HD des mégaconcerts de <strong>Baaba Maal</strong> et des artistes
+                invités à <strong>Podor</strong> et <strong>Ndioum</strong> (04–06 décembre 2026)
+                sont actuellement en cours de post-production. En attendant, découvrez l&apos;album
+                photo officiel déjà en ligne !
+              </p>
+            </div>
+            <Link
+              to="/blues-du-fleuve"
+              hash="galerie"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold uppercase tracking-widest shadow-lg shadow-sky-500/25 transition shrink-0"
+            >
+              <Camera size={15} />
+              <span>Voir les Photos 2026</span>
+            </Link>
+          </div>
         </div>
       </section>
 

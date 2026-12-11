@@ -33,13 +33,14 @@ function BilletterieClosedPage() {
         </span>
 
         <h1 className="font-display text-3xl sm:text-4xl font-black uppercase tracking-tight mb-4">
-          Cap sur <span className="text-sky-400">Podor &amp; Ndioum</span>
+          Merci à tous · <span className="text-sky-400">Cap sur 2027</span>
         </h1>
 
         <p className="text-white/80 font-serif text-base sm:text-lg leading-relaxed mb-6">
-          La billetterie en ligne est actuellement fermée. Rendez-vous{" "}
-          <strong>{FESTIVAL_CONFIG.dateTexte}</strong> à <strong>{FESTIVAL_CONFIG.location}</strong>{" "}
-          pour célébrer la 18ème édition du Festival International Les Blues du Fleuve !
+          La <strong>{FESTIVAL_CONFIG.editionTexte}</strong> du Festival International Les Blues du
+          Fleuve ({FESTIVAL_CONFIG.dateTexte} à <strong>{FESTIVAL_CONFIG.location}</strong>)
+          s&apos;est achevée avec succès. Découvrez dès maintenant les nouvelles photos officielles
+          et rendez-vous en décembre 2027 pour la 19ème édition !
         </p>
 
         <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-sky-300 font-bold mb-8">

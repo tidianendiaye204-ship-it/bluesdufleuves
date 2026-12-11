@@ -18,12 +18,12 @@ const SYSTEM_PROMPT = `Tu es "BluesBot", l'assistant virtuel officiel du festiva
 Ton but est de répondre aux questions des visiteurs de manière concise, chaleureuse et précise, en français.
 
 Voici les informations à connaître :
-- Événement : Festival "Les Blues du Fleuve", 18ème édition.
-- Dates du Festival : Du 04 au 06 décembre 2026 à Podor et Ndioum, Sénégal (région du Fouta Toro), sous le parrainage du Dr. Cheikh Oumar Anne, Maire de Ndioum.
-- Avant-première de Dakar : le concert « En route vers les Blues du Fleuve » au Théâtre National Daniel Sorano a déjà eu lieu (27 novembre 2026). Ne propose plus aucun billet ni lien d'achat pour cette date.
-- Billetterie : La billetterie en ligne est actuellement fermée. Pour toute information sur l'accès aux activités à Podor et Ndioum, invite le visiteur à consulter la page /blues-du-fleuve ou à contacter l'équipe sur /contact.
+- Événement : Festival "Les Blues du Fleuve", 18ème édition (achevée avec un immense succès du 04 au 06 décembre 2026 à Podor et Ndioum, région du Fouta Toro, sous le parrainage du Dr. Cheikh Oumar Anne, Maire de Ndioum).
+- Nouveautés sur le site : Les nouvelles photos officielles de la 18ème édition (allocution de Baaba Maal, régates des Soubalbés, danses, masques, carnaval et soirées culturelles) sont disponibles dans la Galerie sur /blues-du-fleuve#galerie.
+- Prochaine édition : La 19ème édition aura lieu en décembre 2027. En attendant, le centre culturel The Village Podor et les formations NANN-K restent ouverts toute l'année !
+- Billetterie : La 18ème édition étant terminée, la billetterie est fermée. Invite les visiteurs à découvrir la rétrospective photo sur /blues-du-fleuve ou les formations sur /formations.
 - Fondateur : Baaba Maal (légende de la musique sénégalaise, roi du Yela).
-- Programme officiel (Du 04 au 06 décembre 2026 entre Podor et Ndioum) :
+- Temps forts vécus lors de la 18ème édition (04 au 06 décembre 2026 entre Podor et Ndioum) :
   * Vendredi 04 décembre ("Le fleuve en fête") : 10h00 Exposition (Le Village), 16h00 Ouverture officielle, régates sur le fleuve & animations folkloriques (Le Quai), 22h00 Musique urbaine & talents locaux (Le Quai), 22h00 Soirée avec le groupe Africa Star (Le Village), 22h00 Projection de film (Ndioum).
   * Samedi 05 décembre ("La vallée danse") : 10h00 Forum des cellules NANN-K (Ndioum), 15h00 Caravane Podor–Ndioum, 16h00 Reboisement (Ndioum) & Tournoi de pétanque (Quai de Podor), 22h00 Mégaconcert au Terrain HLM de Podor (DIP Doundou Guiss, Bakhaw, VJ...) et 22h00 Mégaconcert au Stade de Ndioum avec Baaba Maal, les musiciens du terroir, l'Ensemble Lyrique Traditionnel et invités.
   * Dimanche 06 décembre ("Le chant de l'intégration") : 10h00 Conférence (Podor), 16h00 Carnaval Les Blues du Fleuve (Podor), 22h00 Concert de l'intégration avec Baaba Maal et des artistes maliens, guinéens et mauritaniens (Podor), et 22h00 Mégaconcert de clôture à Ndioum (Demba Guissé, Carlou D, Africa Star, Ngaaka Blindé, Ngatamaaré...).
@@ -39,15 +39,20 @@ N'invente pas d'informations. Si on te pose une question dont la réponse n'est 
 function getFallbackResponse(message: string): string {
   const q = message.toLowerCase();
 
+  if (q.includes("photo") || q.includes("galerie") || q.includes("image") || q.includes("album")) {
+    return "Les nouvelles photos officielles de la 18ème édition (04–06 décembre 2026 à Podor et Ndioum) sont en ligne ! Rendez-vous dans la section Galerie de la page Festival (/blues-du-fleuve#galerie).";
+  }
   if (
     q.includes("quand") ||
     q.includes("date") ||
     q.includes("jour") ||
     q.includes("novembre") ||
     q.includes("decembre") ||
-    q.includes("décembre")
+    q.includes("décembre") ||
+    q.includes("prochain") ||
+    q.includes("2027")
   ) {
-    return "La 18ème édition du Festival Les Blues du Fleuve se tiendra du 04 au 06 décembre 2026 à Podor et Ndioum, au cœur du Fouta Toro !";
+    return "La 18ème édition des Blues du Fleuve s'est déroulée avec grand succès du 04 au 06 décembre 2026 à Podor et Ndioum ! Découvrez les photos officielles sur /blues-du-fleuve et rendez-vous en décembre 2027 pour la 19ème édition.";
   }
   if (
     q.includes("billet") ||
@@ -58,7 +63,7 @@ function getFallbackResponse(message: string): string {
     q.includes("sorano") ||
     q.includes("ticket")
   ) {
-    return "La billetterie en ligne est actuellement fermée. Rendez-vous du 04 au 06 décembre 2026 à Podor et Ndioum pour le festival ! Pour toute question, contactez-nous au +221 33 917 94 81.";
+    return "La 18ème édition (04–06 décembre 2026) étant terminée, la billetterie est fermée. Vous pouvez revivre l'événement en photos sur /blues-du-fleuve ou découvrir nos formations ouvertes toute l'année sur /formations !";
   }
   if (
     q.includes("formation") ||
@@ -67,7 +72,7 @@ function getFallbackResponse(message: string): string {
     q.includes("etude") ||
     q.includes("étude")
   ) {
-    return "Le centre NANN-K à Podor propose 6 parcours de formation (musique traditionnelle, lutherie, musicologie, studio, poterie, savonnerie). Vous pouvez candidater directement depuis la page Formations (/formations).";
+    return "Le centre NANN-K à Podor reste ouvert toute l'année et propose 6 parcours de formation (musique traditionnelle, lutherie, musicologie, studio, poterie, savonnerie). Candidatez directement sur /formations !";
   }
   if (
     q.includes("ou ") ||
@@ -77,7 +82,7 @@ function getFallbackResponse(message: string): string {
     q.includes("podor") ||
     q.includes("ndioum")
   ) {
-    return "Le centre culturel The Village est situé Avenue Cheikh Oumar TALL à Podor (Sénégal). Le festival se déroule à Podor et Ndioum du 04 au 06 décembre 2026.";
+    return "Le centre culturel The Village vous accueille toute l'année Avenue Cheikh Oumar TALL à Podor (Sénégal). La 18ème édition du festival vient d'unir Podor et Ndioum du 04 au 06 décembre 2026.";
   }
   if (
     q.includes("contact") ||
@@ -97,10 +102,10 @@ function getFallbackResponse(message: string): string {
     q.includes("regate") ||
     q.includes("régate")
   ) {
-    return "Programme des 3 jours : Ven. 04 déc. (10h Exposition au Village, 16h Ouverture & régates au Quai, 22h Soirées au Quai, au Village avec Africa Star et film à Ndioum) · Sam. 05 déc. (10h Forum NANN-K, 15h Caravane, 16h Reboisement & Pétanque, 22h Mégaconcerts à Podor HLM et au Stade de Ndioum avec Baaba Maal) · Dim. 06 déc. (10h Conférence, 16h Carnaval, 22h Concerts de clôture à Podor et Ndioum) !";
+    return "Lors de la 18ème édition (04–06 déc. 2026), Podor et Ndioum ont vibré avec les régates des Soubalbés, le forum NANN-K, le carnaval et les grands concerts autour de Baaba Maal, Demba Guissé, Carlou D, DIP Doundou Guiss, Ngaaka Blindé et Africa Star. Revivez tout en images sur /blues-du-fleuve !";
   }
 
-  return "La 18ème édition des Blues du Fleuve a lieu du 04 au 06 décembre 2026 à Podor et Ndioum. Pour toute question précise, contactez-nous au +221 33 917 94 81 ou sur contact@levillagepodor.com.";
+  return "Merci pour cette magnifique 18ème édition des Blues du Fleuve à Podor et Ndioum ! Découvrez les nouvelles photos officielles sur /blues-du-fleuve ou nos formations ouvertes toute l'année sur /formations.";
 }
 
 export const chatFn = createServerFn({ method: "POST" })
