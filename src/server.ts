@@ -111,9 +111,10 @@ export default {
           "/nann-k-media",
           "/formations",
           "/nannka-tv",
-          "/billetterie",
+          "/confidentialite",
+          "/mentions-legales",
         ];
-        const baseUrl = "https://lesbluesdufleuve.sn";
+        const baseUrl = "https://levillagepodor.com";
         const date = new Date().toISOString().split("T")[0];
         let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
         staticPages.forEach((page) => {

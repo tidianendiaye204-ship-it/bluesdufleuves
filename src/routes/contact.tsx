@@ -740,6 +740,10 @@ function ContactPage() {
                           {errors.message.message}
                         </p>
                       )}
+                      <p className="text-[11px] text-muted-foreground mt-2 ml-1">
+                        Article 20 (Loi n° 2008-12) : merci de ne saisir aucune donnée sensible
+                        (santé, opinions politiques/religieuses, etc.).
+                      </p>
                     </div>
 
                     {/* Captcha - Only active in production */}
@@ -772,11 +776,12 @@ function ContactPage() {
 
                     <input type="hidden" {...register("csrfToken")} value={csrfToken} />
 
-                    {/* Consentement explicite Protection des Données (CDP Sénégal / RGPD) */}
+                    {/* Consentement explicite (Loi sénégalaise n° 2008-12, Art. 33) */}
                     <div className="space-y-1.5">
                       <label className="flex items-start gap-3 cursor-pointer select-none text-xs sm:text-sm text-muted-foreground leading-relaxed">
                         <input
                           type="checkbox"
+                          required
                           {...register("consentement")}
                           className="mt-1 h-4 w-4 rounded border-border accent-primary shrink-0 cursor-pointer"
                         />
@@ -789,7 +794,7 @@ function ContactPage() {
                           >
                             Politique de confidentialité
                           </Link>{" "}
-                          (Loi sénégalaise n° 2008-12 &amp; RGPD). *
+                          (Loi sénégalaise n° 2008-12, Art. 33 — CDP Sénégal). *
                         </span>
                       </label>
                       {errors.consentement && (

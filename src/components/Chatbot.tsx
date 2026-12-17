@@ -186,24 +186,30 @@ export function Chatbot() {
               <div ref={messagesEndRef} />
             </div>
 
-            <form onSubmit={handleSend} className="p-3.5 border-t border-border bg-card flex gap-2">
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={t("chatbot.placeholder", "Posez votre question...")}
-                className="flex-1 bg-muted/50 border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-                disabled={isLoading}
-              />
-              <button
-                type="submit"
-                disabled={isLoading || !input.trim()}
-                aria-label="Envoyer"
-                className="bg-primary text-white p-3 rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center shadow-md"
-              >
-                <Send size={18} />
-              </button>
-            </form>
+            <div className="border-t border-border bg-card">
+              <p className="px-3.5 pt-2 text-[10px] text-muted-foreground leading-snug">
+                Assistant automatisé · Ne saisissez aucune donnée personnelle ou sensible (Art. 20,
+                Loi n° 2008-12).
+              </p>
+              <form onSubmit={handleSend} className="p-3.5 pt-2 flex gap-2">
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={t("chatbot.placeholder", "Posez votre question...")}
+                  className="flex-1 bg-muted/50 border border-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+                  disabled={isLoading}
+                />
+                <button
+                  type="submit"
+                  disabled={isLoading || !input.trim()}
+                  aria-label="Envoyer"
+                  className="bg-primary text-white p-3 rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center shadow-md"
+                >
+                  <Send size={18} />
+                </button>
+              </form>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

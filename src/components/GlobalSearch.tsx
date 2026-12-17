@@ -177,6 +177,22 @@ const SEARCH_INDEX: SearchEntry[] = [
     path: "/nann-k-media",
     keywords: "ndemma awo ngaynaka nalankagal karalagal pulaar peulh signification sigle",
   },
+  {
+    id: "page-confidentialite",
+    title: "Protection des Données Personnelles (Loi n° 2008-12 CDP)",
+    subtitle: "Finalités, consentement, transferts cloud et exercice de vos droits",
+    category: "Pages",
+    path: "/confidentialite",
+    keywords: "confidentialité cdp sénégal données personnelles droits suppression newsletter",
+  },
+  {
+    id: "page-mentions-legales",
+    title: "Mentions Légales (Loi n° 2008-08)",
+    subtitle: "Éditeur The Village Podor, hébergement Cloudflare et droit sénégalais",
+    category: "Pages",
+    path: "/mentions-legales",
+    keywords: "mentions légales éditeur hébergeur propriété intellectuelle droit sénégal",
+  },
 ];
 
 export function GlobalSearch({

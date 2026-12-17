@@ -18,15 +18,21 @@ import { subscribeNewsletterFn } from "@/routes/__root";
 export function Footer() {
   const { t } = useTranslation();
   const [email, setEmail] = useState("");
+  const [consentement, setConsentement] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [msg, setMsg] = useState("");
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!consentement) {
+      setStatus("error");
+      setMsg("Veuillez cocher la case de consentement (Loi n° 2008-12).");
+      return;
+    }
     setStatus("loading");
     setMsg("");
     try {
-      const res = await subscribeNewsletterFn({ data: { email } });
+      const res = await subscribeNewsletterFn({ data: { email, consentement } });
       if (res.error) {
         setStatus("error");
         setMsg(res.error);
@@ -34,6 +40,7 @@ export function Footer() {
         setStatus("success");
         setMsg(t("footer.thankYou"));
         setEmail("");
+        setConsentement(false);
       }
     } catch (err: unknown) {
       console.error(err);
@@ -183,30 +190,52 @@ export function Footer() {
               <p className="text-xs sm:text-sm text-white/75 mb-5 font-serif leading-relaxed">
                 {t("footer.newsletterDesc")}
               </p>
-              <form className="flex flex-col sm:flex-row gap-3" onSubmit={handleSubscribe}>
-                <div className="relative flex-1 group">
-                  <Mail
-                    size={16}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 group-focus-within:text-sky-400 transition-colors"
-                  />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={t("footer.placeholder")}
-                    className="w-full rounded-full border border-white/15 bg-white/8 pl-11 pr-4 py-3 text-sm outline-none focus:ring-2 focus:ring-sky-400/50 focus:border-sky-400 focus:bg-white/12 transition-all text-white placeholder:text-white/40"
-                  />
+              <form className="space-y-3" onSubmit={handleSubscribe}>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <div className="relative flex-1 group">
+                    <Mail
+                      size={16}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 group-focus-within:text-sky-400 transition-colors"
+                    />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={t("footer.placeholder")}
+                      className="w-full rounded-full border border-white/15 bg-white/8 pl-11 pr-4 py-3 text-sm outline-none focus:ring-2 focus:ring-sky-400/50 focus:border-sky-400 focus:bg-white/12 transition-all text-white placeholder:text-white/40"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={status === "loading"}
+                    className="group relative overflow-hidden rounded-full bg-sky-500 hover:bg-sky-400 px-6 py-3 text-[11px] font-black uppercase tracking-widest text-white shadow-lg shadow-sky-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                  >
+                    <span className="relative z-10 flex items-center justify-center gap-2">
+                      {status === "loading" ? t("footer.sending") : t("footer.subscribe")}
+                    </span>
+                  </button>
                 </div>
-                <button
-                  type="submit"
-                  disabled={status === "loading"}
-                  className="group relative overflow-hidden rounded-full bg-sky-500 hover:bg-sky-400 px-6 py-3 text-[11px] font-black uppercase tracking-widest text-white shadow-lg shadow-sky-500/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
-                >
-                  <span className="relative z-10 flex items-center justify-center gap-2">
-                    {status === "loading" ? t("footer.sending") : t("footer.subscribe")}
+                <label className="flex items-start gap-2.5 text-[11px] text-white/65 leading-relaxed cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={consentement}
+                    onChange={(e) => setConsentement(e.target.checked)}
+                    className="mt-0.5 h-3.5 w-3.5 rounded border-white/30 accent-sky-400 shrink-0 cursor-pointer"
+                  />
+                  <span>
+                    J&apos;accepte de recevoir la newsletter conformément à la{" "}
+                    <Link
+                      to="/confidentialite"
+                      onClick={scrollToTop}
+                      className="text-sky-300 hover:underline font-semibold"
+                    >
+                      Politique de confidentialité
+                    </Link>{" "}
+                    (Loi sénégalaise n° 2008-12, Art. 33). *
                   </span>
-                </button>
+                </label>
               </form>
               {msg && (
                 <p
@@ -216,17 +245,6 @@ export function Footer() {
                   {msg}
                 </p>
               )}
-              <p className="mt-3 text-[11px] text-white/55 leading-relaxed">
-                En vous inscrivant, vous acceptez notre{" "}
-                <Link
-                  to="/confidentialite"
-                  onClick={scrollToTop}
-                  className="text-sky-300 hover:underline"
-                >
-                  Politique de confidentialité
-                </Link>
-                . Désinscription libre à tout moment.
-              </p>
             </div>
 
             {/* Réseaux Sociaux */}
@@ -289,11 +307,18 @@ export function Footer() {
                 {t("footer.riverValley")}
               </span>
               <Link
+                to="/mentions-legales"
+                onClick={scrollToTop}
+                className="text-sky-300/90 hover:text-white transition-colors underline underline-offset-4"
+              >
+                Mentions légales
+              </Link>
+              <Link
                 to="/confidentialite"
                 onClick={scrollToTop}
                 className="text-sky-300/90 hover:text-white transition-colors underline underline-offset-4"
               >
-                Confidentialité &amp; Mentions légales
+                Confidentialité (CDP)
               </Link>
             </div>
             <button

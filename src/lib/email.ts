@@ -46,7 +46,7 @@ export async function sendContactConfirmation(
           <p><strong>L'équipe Le Village Podor</strong></p>
           <hr style="margin-top: 28px; border: none; border-top: 1px solid #eaeaea;" />
           <p style="font-size: 11px; color: #777;">
-            Conformément à la Loi sénégalaise n° 2008-12 (CDP) et au RGPD, vos données sont utilisées uniquement pour répondre à votre message. <a href="https://levillagepodor.com/confidentialite" style="color: #0c4a6e;">Politique de confidentialité</a>.
+            Conformément à la Loi sénégalaise n° 2008-12 (CDP — www.cdp.sn), vos données sont utilisées uniquement pour répondre à votre message. <a href="https://levillagepodor.com/confidentialite" style="color: #0c4a6e;">Politique de confidentialité</a> · <a href="https://levillagepodor.com/mentions-legales" style="color: #0c4a6e;">Mentions légales</a>.
           </p>
         </div>
       `,
@@ -98,7 +98,7 @@ export async function sendFormationConfirmation(
           <p><strong>L'équipe du Nann-K Center</strong></p>
           <hr style="margin-top: 28px; border: none; border-top: 1px solid #eaeaea;" />
           <p style="font-size: 11px; color: #777;">
-            Conformément à la Loi sénégalaise n° 2008-12 (CDP) et au RGPD, vos données servent exclusivement à l'étude de votre candidature. <a href="https://levillagepodor.com/confidentialite" style="color: #0c4a6e;">Exercer vos droits</a>.
+            Conformément à la Loi sénégalaise n° 2008-12 (CDP — www.cdp.sn), vos données servent exclusivement à l'étude de votre candidature. <a href="https://levillagepodor.com/confidentialite" style="color: #0c4a6e;">Exercer vos droits</a> · <a href="https://levillagepodor.com/mentions-legales" style="color: #0c4a6e;">Mentions légales</a>.
           </p>
         </div>
       `,
@@ -164,8 +164,8 @@ export async function sendNewsletterBlast(
             </div>
             <hr style="margin-top: 40px; border: none; border-top: 1px solid #eaeaea;" />
             <p style="font-size: 12px; color: #888; text-align: center;">
-              Vous recevez cet email car vous êtes inscrit à la newsletter de The Village Podor.<br/>
-              <a href="https://levillagepodor.com/confidentialite?unsubscribe=${encodeURIComponent(email)}#desinscription" style="color: #0c4a6e; text-decoration: underline;">Se désinscrire en un clic</a> · <a href="https://levillagepodor.com/confidentialite" style="color: #0c4a6e; text-decoration: underline;">Politique de confidentialité</a>
+              Vous recevez cet email car vous êtes inscrit à la newsletter de The Village Podor (Loi n° 2008-12, Art. 33 — CDP Sénégal).<br/>
+              <a href="https://levillagepodor.com/confidentialite?unsubscribe=${encodeURIComponent(email)}#desinscription" style="color: #0c4a6e; text-decoration: underline;">Se désinscrire en un clic</a> · <a href="https://levillagepodor.com/confidentialite" style="color: #0c4a6e; text-decoration: underline;">Politique de confidentialité</a> · <a href="https://levillagepodor.com/mentions-legales" style="color: #0c4a6e; text-decoration: underline;">Mentions légales</a>
             </p>
           </div>
         `,

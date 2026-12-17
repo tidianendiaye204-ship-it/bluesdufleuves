@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as NannkaTvRouteImport } from './routes/nannka-tv'
 import { Route as NannKMediaRouteImport } from './routes/nann-k-media'
+import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
 import { Route as FormationsRouteImport } from './routes/formations'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
@@ -23,6 +24,7 @@ import { Route as ArticlesSlugRouteImport } from './routes/articles.$slug'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminInscriptionsRouteImport } from './routes/admin/inscriptions'
 import { Route as AdminContactsRouteImport } from './routes/admin/contacts'
+import { Route as AdminConformiteCdpRouteImport } from './routes/admin/conformite-cdp'
 import { Route as AdminAnnouncementsRouteImport } from './routes/admin.announcements'
 import { Route as AdminArticlesIndexRouteImport } from './routes/admin/articles.index'
 import { Route as AdminArticlesNewRouteImport } from './routes/admin/articles.new'
@@ -36,6 +38,11 @@ const NannkaTvRoute = NannkaTvRouteImport.update({
 const NannKMediaRoute = NannKMediaRouteImport.update({
   id: '/nann-k-media',
   path: '/nann-k-media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MentionsLegalesRoute = MentionsLegalesRouteImport.update({
+  id: '/mentions-legales',
+  path: '/mentions-legales',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FormationsRoute = FormationsRouteImport.update({
@@ -98,6 +105,11 @@ const AdminContactsRoute = AdminContactsRouteImport.update({
   path: '/contacts',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminConformiteCdpRoute = AdminConformiteCdpRouteImport.update({
+  id: '/conformite-cdp',
+  path: '/conformite-cdp',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAnnouncementsRoute = AdminAnnouncementsRouteImport.update({
   id: '/announcements',
   path: '/announcements',
@@ -127,9 +139,11 @@ export interface FileRoutesByFullPath {
   '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/formations': typeof FormationsRoute
+  '/mentions-legales': typeof MentionsLegalesRoute
   '/nann-k-media': typeof NannKMediaRoute
   '/nannka-tv': typeof NannkaTvRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/conformite-cdp': typeof AdminConformiteCdpRoute
   '/admin/contacts': typeof AdminContactsRoute
   '/admin/inscriptions': typeof AdminInscriptionsRoute
   '/admin/login': typeof AdminLoginRoute
@@ -146,9 +160,11 @@ export interface FileRoutesByTo {
   '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/formations': typeof FormationsRoute
+  '/mentions-legales': typeof MentionsLegalesRoute
   '/nann-k-media': typeof NannKMediaRoute
   '/nannka-tv': typeof NannkaTvRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/conformite-cdp': typeof AdminConformiteCdpRoute
   '/admin/contacts': typeof AdminContactsRoute
   '/admin/inscriptions': typeof AdminInscriptionsRoute
   '/admin/login': typeof AdminLoginRoute
@@ -167,9 +183,11 @@ export interface FileRoutesById {
   '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/formations': typeof FormationsRoute
+  '/mentions-legales': typeof MentionsLegalesRoute
   '/nann-k-media': typeof NannKMediaRoute
   '/nannka-tv': typeof NannkaTvRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/conformite-cdp': typeof AdminConformiteCdpRoute
   '/admin/contacts': typeof AdminContactsRoute
   '/admin/inscriptions': typeof AdminInscriptionsRoute
   '/admin/login': typeof AdminLoginRoute
@@ -189,9 +207,11 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/contact'
     | '/formations'
+    | '/mentions-legales'
     | '/nann-k-media'
     | '/nannka-tv'
     | '/admin/announcements'
+    | '/admin/conformite-cdp'
     | '/admin/contacts'
     | '/admin/inscriptions'
     | '/admin/login'
@@ -208,9 +228,11 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/contact'
     | '/formations'
+    | '/mentions-legales'
     | '/nann-k-media'
     | '/nannka-tv'
     | '/admin/announcements'
+    | '/admin/conformite-cdp'
     | '/admin/contacts'
     | '/admin/inscriptions'
     | '/admin/login'
@@ -228,9 +250,11 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/contact'
     | '/formations'
+    | '/mentions-legales'
     | '/nann-k-media'
     | '/nannka-tv'
     | '/admin/announcements'
+    | '/admin/conformite-cdp'
     | '/admin/contacts'
     | '/admin/inscriptions'
     | '/admin/login'
@@ -249,6 +273,7 @@ export interface RootRouteChildren {
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   ContactRoute: typeof ContactRoute
   FormationsRoute: typeof FormationsRoute
+  MentionsLegalesRoute: typeof MentionsLegalesRoute
   NannKMediaRoute: typeof NannKMediaRoute
   NannkaTvRoute: typeof NannkaTvRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
@@ -268,6 +293,13 @@ declare module '@tanstack/react-router' {
       path: '/nann-k-media'
       fullPath: '/nann-k-media'
       preLoaderRoute: typeof NannKMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mentions-legales': {
+      id: '/mentions-legales'
+      path: '/mentions-legales'
+      fullPath: '/mentions-legales'
+      preLoaderRoute: typeof MentionsLegalesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/formations': {
@@ -354,6 +386,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContactsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/conformite-cdp': {
+      id: '/admin/conformite-cdp'
+      path: '/conformite-cdp'
+      fullPath: '/admin/conformite-cdp'
+      preLoaderRoute: typeof AdminConformiteCdpRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/announcements': {
       id: '/admin/announcements'
       path: '/announcements'
@@ -387,6 +426,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminAnnouncementsRoute: typeof AdminAnnouncementsRoute
+  AdminConformiteCdpRoute: typeof AdminConformiteCdpRoute
   AdminContactsRoute: typeof AdminContactsRoute
   AdminInscriptionsRoute: typeof AdminInscriptionsRoute
   AdminLoginRoute: typeof AdminLoginRoute
@@ -398,6 +438,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAnnouncementsRoute: AdminAnnouncementsRoute,
+  AdminConformiteCdpRoute: AdminConformiteCdpRoute,
   AdminContactsRoute: AdminContactsRoute,
   AdminInscriptionsRoute: AdminInscriptionsRoute,
   AdminLoginRoute: AdminLoginRoute,
@@ -417,6 +458,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfidentialiteRoute: ConfidentialiteRoute,
   ContactRoute: ContactRoute,
   FormationsRoute: FormationsRoute,
+  MentionsLegalesRoute: MentionsLegalesRoute,
   NannKMediaRoute: NannKMediaRoute,
   NannkaTvRoute: NannkaTvRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,

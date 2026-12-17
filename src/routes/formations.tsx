@@ -1105,6 +1105,10 @@ function Formations() {
                           >
                             {motivationLength} / min. 10 caractères
                           </p>
+                          <p className="text-[11px] text-muted-foreground">
+                            Article 20 (Loi n° 2008-12) : merci de ne saisir aucune donnée sensible
+                            (santé, opinions politiques/religieuses, etc.).
+                          </p>
 
                           {import.meta.env.PROD &&
                           isMounted &&
@@ -1132,11 +1136,12 @@ function Formations() {
                             />
                           )}
 
-                          {/* Consentement explicite Protection des Données (CDP Sénégal / RGPD) */}
+                          {/* Consentement explicite (Loi sénégalaise n° 2008-12, Art. 33) */}
                           <div className="pt-3 space-y-1.5">
                             <label className="flex items-start gap-3 cursor-pointer select-none text-xs sm:text-sm text-muted-foreground leading-relaxed">
                               <input
                                 type="checkbox"
+                                required
                                 {...register("consentement")}
                                 className="mt-1 h-4 w-4 rounded border-border accent-primary shrink-0 cursor-pointer"
                               />
@@ -1149,8 +1154,8 @@ function Formations() {
                                   className="text-primary font-semibold hover:underline"
                                 >
                                   Politique de confidentialité
-                                </Link>
-                                . *
+                                </Link>{" "}
+                                (Loi sénégalaise n° 2008-12, Art. 33 — CDP Sénégal). *
                               </span>
                             </label>
                             {errors.consentement && (

@@ -200,15 +200,23 @@ function BluesDuFleuve() {
     "all2026" | "regates" | "traditions" | "scenes"
   >("all2026");
   const [alertEmail, setAlertEmail] = useState("");
+  const [alertConsent, setAlertConsent] = useState(false);
   const [alertStatus, setAlertStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [alertMsg, setAlertMsg] = useState("");
 
   const handleAlertSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!alertConsent) {
+      setAlertStatus("error");
+      setAlertMsg("Veuillez cocher la case de consentement (Loi n° 2008-12).");
+      return;
+    }
     setAlertStatus("loading");
     setAlertMsg("");
     try {
-      const res = await subscribeNewsletterFn({ data: { email: alertEmail } });
+      const res = await subscribeNewsletterFn({
+        data: { email: alertEmail, consentement: alertConsent },
+      });
       if (res.error) {
         setAlertStatus("error");
         setAlertMsg(res.error);
@@ -218,6 +226,7 @@ function BluesDuFleuve() {
           "Merci ! Vous serez informé dès la mise en ligne de l'Aftermovie 2026 et des dates 2027.",
         );
         setAlertEmail("");
+        setAlertConsent(false);
       }
     } catch {
       setAlertStatus("error");
@@ -2578,22 +2587,40 @@ function BluesDuFleuve() {
                   concerts, de l&apos;Aftermovie officiel et de l&apos;ouverture de la 19ème édition
                   :
                 </p>
-                <form onSubmit={handleAlertSubscribe} className="flex flex-col sm:flex-row gap-2.5">
-                  <input
-                    type="email"
-                    required
-                    value={alertEmail}
-                    onChange={(e) => setAlertEmail(e.target.value)}
-                    placeholder="votre@email.com"
-                    className="flex-1 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/45 outline-none focus:border-sky-400"
-                  />
-                  <button
-                    type="submit"
-                    disabled={alertStatus === "loading"}
-                    className="rounded-full bg-sky-500 hover:bg-sky-400 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition disabled:opacity-50 cursor-pointer shrink-0"
-                  >
-                    {alertStatus === "loading" ? "Envoi..." : "M'alerter"}
-                  </button>
+                <form onSubmit={handleAlertSubscribe} className="space-y-3">
+                  <div className="flex flex-col sm:flex-row gap-2.5">
+                    <input
+                      type="email"
+                      required
+                      value={alertEmail}
+                      onChange={(e) => setAlertEmail(e.target.value)}
+                      placeholder="votre@email.com"
+                      className="flex-1 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/45 outline-none focus:border-sky-400"
+                    />
+                    <button
+                      type="submit"
+                      disabled={alertStatus === "loading"}
+                      className="rounded-full bg-sky-500 hover:bg-sky-400 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition disabled:opacity-50 cursor-pointer shrink-0"
+                    >
+                      {alertStatus === "loading" ? "Envoi..." : "M'alerter"}
+                    </button>
+                  </div>
+                  <label className="flex items-start gap-2 text-[11px] text-white/70 leading-snug cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      required
+                      checked={alertConsent}
+                      onChange={(e) => setAlertConsent(e.target.checked)}
+                      className="mt-0.5 h-3.5 w-3.5 rounded border-white/30 accent-sky-400 shrink-0 cursor-pointer"
+                    />
+                    <span>
+                      J&apos;accepte de recevoir ces actualités conformément à la{" "}
+                      <Link to="/confidentialite" className="text-sky-300 hover:underline">
+                        Politique de confidentialité
+                      </Link>{" "}
+                      (Loi n° 2008-12, Art. 33). *
+                    </span>
+                  </label>
                 </form>
                 {alertMsg && (
                   <p
@@ -2604,13 +2631,6 @@ function BluesDuFleuve() {
                     {alertMsg}
                   </p>
                 )}
-                <p className="text-[10px] text-white/50 leading-snug">
-                  Protégé conformément à notre{" "}
-                  <Link to="/confidentialite" className="text-sky-300 hover:underline">
-                    Politique de confidentialité
-                  </Link>
-                  .
-                </p>
               </div>
             </div>
           </div>

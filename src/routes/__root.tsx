@@ -13,6 +13,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getDb, withRetry } from "@/lib/db";
 import { newsletter } from "@/db/schema";
+import { newsletterSubscribeSchema } from "@/lib/compliance";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
@@ -41,12 +42,10 @@ const LiveAnnouncement = lazy(() =>
   import("@/components/LiveAnnouncement").then((m) => ({ default: m.LiveAnnouncement })),
 );
 
-const newsletterSchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
-});
-
 export const subscribeNewsletterFn = createServerFn({ method: "POST" })
-  .validator((data: z.infer<typeof newsletterSchema>) => newsletterSchema.parse(data))
+  .validator((data: z.infer<typeof newsletterSubscribeSchema>) =>
+    newsletterSubscribeSchema.parse(data),
+  )
   .handler(async ({ data }) => {
     try {
       const db = getDb();

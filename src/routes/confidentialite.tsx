@@ -17,10 +17,14 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowRight,
+  Globe,
+  ShieldAlert,
+  Scale,
 } from "lucide-react";
 import { getDb, withRetry } from "@/lib/db";
 import { newsletter } from "@/db/schema";
 import { createSeoMeta } from "@/lib/seo";
+import { getCdpReceiptFn } from "@/lib/compliance";
 
 const unsubscribeSchema = z.object({
   email: z.string().trim().toLowerCase().email("Veuillez saisir une adresse email valide."),
@@ -52,14 +56,15 @@ export const Route = createFileRoute("/confidentialite")({
   validateSearch: (search: Record<string, unknown>): { unsubscribe?: string } => ({
     unsubscribe: typeof search.unsubscribe === "string" ? search.unsubscribe : undefined,
   }),
+  loader: async () => await getCdpReceiptFn(),
   head: () => {
     const { meta, links } = createSeoMeta({
-      title: "Politique de Confidentialité & Mentions Légales | The Village Podor",
+      title: "Politique de Confidentialité (Loi n° 2008-12 CDP Sénégal) | The Village Podor",
       description:
-        "Politique de protection des données personnelles (Loi sénégalaise n° 2008-12 / CDP & RGPD) et mentions légales du centre culturel The Village Podor et du Festival Les Blues du Fleuve.",
-      ogTitle: "Protection des Données & Mentions Légales — The Village Podor",
+        "Politique officielle de protection des données personnelles conforme à la Loi sénégalaise n° 2008-12 du 25 janvier 2008 (CDP Sénégal — www.cdp.sn) pour The Village Podor, NANN-K et le Festival Les Blues du Fleuve.",
+      ogTitle: "Protection des Données Personnelles (CDP Sénégal) — The Village Podor",
       ogDescription:
-        "Découvrez nos engagements pour la confidentialité, la sécurité de vos données personnelles et l'exercice de vos droits.",
+        "Finalités des formulaires, consentement Art. 33, durées Art. 35, transferts hors Sénégal Art. 49–51 et exercice de vos droits (Art. 58–69).",
       canonical: "https://levillagepodor.com/confidentialite",
     });
     return { meta, links };
@@ -69,6 +74,7 @@ export const Route = createFileRoute("/confidentialite")({
 
 function ConfidentialitePage() {
   const { unsubscribe } = Route.useSearch();
+  const { receiptNumber } = Route.useLoaderData();
   const [unsubEmail, setUnsubEmail] = useState(unsubscribe ?? "");
   const [unsubStatus, setUnsubStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [unsubMsg, setUnsubMsg] = useState("");
@@ -101,28 +107,40 @@ function ConfidentialitePage() {
       <section className="relative bg-[#04111f] text-white pt-32 pb-20 border-b border-sky-400/20 overflow-hidden">
         <div className="absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-sky-500/12 blur-3xl pointer-events-none" />
         <div className="container-page relative z-10 max-w-4xl">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-sky-400/35 bg-sky-500/15 text-sky-300 text-xs font-extrabold uppercase tracking-[0.25em] mb-5">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-sky-400/35 bg-sky-500/15 text-sky-300 text-xs font-extrabold uppercase tracking-[0.22em] mb-5">
             <ShieldCheck size={15} className="text-sky-400" />
-            <span>Loi n° 2008-12 (CDP Sénégal) &amp; RGPD</span>
+            <span>République du Sénégal · Loi n° 2008-12 (CDP)</span>
           </div>
           <h1 className="luxury-text text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight text-white mb-5">
-            Confidentialité &amp; <span className="text-sky-400">Données Personnelles</span>
+            Protection des <span className="text-sky-400">Données Personnelles</span>
           </h1>
           <p className="text-base sm:text-lg text-white/80 font-serif leading-relaxed max-w-2xl">
-            Le Centre Culturel <strong>The Village Podor</strong>, le mouvement{" "}
-            <strong>NANN-K</strong> et le Festival <strong>Les Blues du Fleuve</strong>{" "}
-            s&apos;engagent à protéger votre vie privée, sans aucun pistage publicitaire ni revente
-            de vos données.
+            Le Centre Culturel <strong>The Village Podor</strong> (projet <strong>NANN-K</strong> /{" "}
+            <strong>Daande Lenol</strong>) et le Festival <strong>Les Blues du Fleuve</strong>{" "}
+            appliquent strictement la <strong>Loi sénégalaise n° 2008-12 du 25 janvier 2008</strong>{" "}
+            sous le contrôle de la{" "}
+            <strong>Commission de Protection des Données Personnelles (CDP Sénégal)</strong>.
           </p>
-          <p className="text-xs uppercase tracking-widest text-sky-300/80 font-bold mt-6">
-            Dernière mise à jour : Décembre 2026
-          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-sky-200">
+              <ShieldCheck size={14} className="text-sky-400" />
+              <span>
+                Récépissé CDP :{" "}
+                {receiptNumber
+                  ? receiptNumber
+                  : "Déclaration en cours auprès de la CDP (www.cdp.sn)"}
+              </span>
+            </span>
+            <span className="text-xs uppercase tracking-widest text-sky-300/80 font-bold">
+              Mise à jour : Décembre 2026
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* Corps de la Politique & Mentions Légales */}
+      {/* Corps de la Politique de Confidentialité */}
       <section className="container-page py-16 md:py-20 max-w-4xl space-y-8">
-        {/* 1. Mentions Légales & Responsable du traitement */}
+        {/* 1. Responsable du traitement */}
         <article className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex items-center gap-3">
             <div className="h-11 w-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -133,29 +151,28 @@ function ConfidentialitePage() {
                 Article 01
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
-                Mentions Légales &amp; Responsable du Traitement
+                Responsable du Traitement &amp; Statut CDP
               </h2>
             </div>
           </div>
           <div className="text-sm sm:text-base text-muted-foreground font-serif leading-relaxed space-y-3">
             <p>
-              Le site <strong>levillagepodor.com</strong> est édité par le{" "}
-              <strong>Centre Culturel The Village — Projet NANN-K / Daande Lenol</strong>,
-              responsable du traitement des données à caractère personnel collectées sur cette
-              plateforme.
+              Le responsable du traitement des données à caractère personnel collectées sur{" "}
+              <strong>https://levillagepodor.com</strong> est le{" "}
+              <strong>Centre Culturel The Village Podor — Projet NANN-K / Daande Lenol</strong>.
             </p>
             <div className="grid sm:grid-cols-3 gap-3 pt-2 font-sans text-xs">
               <div className="p-3.5 rounded-2xl bg-muted/50 border border-border flex items-start gap-2.5">
                 <MapPin size={15} className="text-primary shrink-0 mt-0.5" />
                 <div>
-                  <strong className="block text-foreground">Siège</strong>
+                  <strong className="block text-foreground">Adresse</strong>
                   <span>Avenue Cheikh Oumar TALL, Podor, Sénégal</span>
                 </div>
               </div>
               <div className="p-3.5 rounded-2xl bg-muted/50 border border-border flex items-start gap-2.5">
                 <Mail size={15} className="text-primary shrink-0 mt-0.5" />
                 <div>
-                  <strong className="block text-foreground">Contact Données</strong>
+                  <strong className="block text-foreground">Contact Données (CDP)</strong>
                   <a
                     href="mailto:contact@levillagepodor.com"
                     className="text-primary hover:underline"
@@ -167,48 +184,64 @@ function ConfidentialitePage() {
               <div className="p-3.5 rounded-2xl bg-muted/50 border border-border flex items-start gap-2.5">
                 <Phone size={15} className="text-primary shrink-0 mt-0.5" />
                 <div>
-                  <strong className="block text-foreground">Téléphone</strong>
-                  <a href="tel:+221339179481" className="hover:text-foreground">
+                  <strong className="block text-foreground">Téléphones</strong>
+                  <a href="tel:+221339179481" className="block hover:text-foreground">
                     +221 33 917 94 81
+                  </a>
+                  <a href="tel:+221774967531" className="block hover:text-foreground">
+                    +221 77 496 75 31
                   </a>
                 </div>
               </div>
             </div>
-            <p className="text-xs text-muted-foreground pt-1">
-              <strong>Hébergement technique :</strong> Cloudflare, Inc. (infrastructure cloud
-              sécurisée par chiffrement HTTPS/TLS et base de données isolée Cloudflare D1).
+            <p className="text-xs text-muted-foreground pt-1 font-sans">
+              <strong>Déclaration CDP :</strong>{" "}
+              {receiptNumber
+                ? `Numéro de récépissé officiel enregistré : ${receiptNumber}.`
+                : "Dossier de déclaration préalable en cours d'enregistrement auprès de la CDP (www.cdp.sn)."}
             </p>
           </div>
         </article>
 
-        {/* 2. Cadre Légal */}
+        {/* 2. Cadre Légal Sénégalais */}
         <article className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-3">
           <div className="flex items-center gap-3">
             <div className="h-11 w-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <ShieldCheck size={20} />
+              <Scale size={20} />
             </div>
             <div>
               <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-primary block">
                 Article 02
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
-                Cadre Juridique Applicable
+                Cadre Juridique de la République du Sénégal
               </h2>
             </div>
           </div>
           <p className="text-sm sm:text-base text-muted-foreground font-serif leading-relaxed">
-            Tout traitement de données personnelles effectué sur ce site respecte strictement la{" "}
-            <strong>Loi sénégalaise n° 2008-12 du 25 janvier 2008</strong> portant sur la protection
-            des données à caractère personnel (sous l&apos;égide de la{" "}
-            <strong>Commission de Protection des Données Personnelles — CDP Sénégal</strong>), ainsi
-            que les principes internationaux du{" "}
-            <strong>Règlement Général sur la Protection des Données (RGPD — UE 2016/679)</strong>{" "}
-            pour nos visiteurs de la diaspora et de l&apos;international : licéité, loyauté,
-            transparence et minimisation des données.
+            Tous les traitements effectués sur cette plateforme obéissent exclusivement aux
+            principes fixés par la{" "}
+            <strong>
+              Loi n° 2008-12 du 25 janvier 2008 portant sur la protection des données à caractère
+              personnel
+            </strong>{" "}
+            et son décret d&apos;application n° 2008-721 du 30 juin 2008, sous la supervision de la{" "}
+            <strong>Commission de Protection des Données Personnelles (CDP Sénégal)</strong> (
+            <a
+              href="https://www.cdp.sn"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary font-semibold hover:underline"
+            >
+              www.cdp.sn
+            </a>
+            ) : consentement préalable (Art. 33), loyauté et finalité déterminée (Art. 34),
+            exactitude et durée limitée (Art. 35), confidentialité et sécurité technique (Art.
+            70–71).
           </p>
         </article>
 
-        {/* 3. Données collectées et finalités */}
+        {/* 3. Finalités exactes & Consentement Art. 33 */}
         <article className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex items-center gap-3">
             <div className="h-11 w-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -216,42 +249,44 @@ function ConfidentialitePage() {
             </div>
             <div>
               <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-primary block">
-                Article 03
+                Article 03 · Consentement Explicite (Art. 33)
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
-                Données Collectées &amp; Finalités
+                Finalités Exactes par Formulaire &amp; Données Collectées
               </h2>
             </div>
           </div>
           <p className="text-sm sm:text-base text-muted-foreground font-serif leading-relaxed">
-            Nous ne collectons que les informations que vous nous transmettez volontairement, sur la
-            base de votre <strong>consentement explicite</strong> :
+            Conformément à l&apos;<strong>Article 33 de la Loi n° 2008-12</strong>, aucune donnée
+            personnelle n&apos;est enregistrée sans votre{" "}
+            <strong>consentement libre, éclairé et explicite</strong> recueilli par case à cocher
+            obligatoire avant soumission :
           </p>
           <div className="grid sm:grid-cols-2 gap-4">
             {[
               {
-                title: "Formulaire de Contact",
-                fields: "Nom complet, adresse email, sujet et message.",
+                title: "Formulaire de Contact (/contact)",
+                fields: "Nom complet, email, sujet et message.",
                 purpose:
-                  "Répondre uniquement à votre demande d'information, de partenariat ou d'accréditation presse.",
+                  "Finalité unique : répondre aux demandes d'information, partenariats culturels, candidatures artistiques et demandes presse.",
               },
               {
-                title: "Candidatures aux Formations NANN-K",
-                fields: "Prénom, nom, email, téléphone, programme choisi et lettre de motivation.",
+                title: "Candidatures Formations NANN-K (/formations)",
+                fields: "Prénom, nom, email, téléphone, parcours choisi et motivations.",
                 purpose:
-                  "Étudier votre dossier pédagogique et vous contacter concernant les sessions de formation à Podor.",
+                  "Finalité unique : évaluer la candidature pédagogique et contacter les candidats retenus pour les formations à Podor.",
               },
               {
-                title: "Inscription à la Newsletter",
+                title: "Newsletter & Alerte Festival (Pied de page / #cap-2027)",
                 fields: "Adresse email uniquement.",
                 purpose:
-                  "Vous envoyer les actualités culturelles de The Village Podor et du Festival Les Blues du Fleuve.",
+                  "Finalité unique : diffusion d'informations culturelles et actualités du Festival Les Blues du Fleuve (désinscription libre à tout moment).",
               },
               {
                 title: "Assistant Virtuel BluesBot",
-                fields: "Questions saisies dans la fenêtre de discussion.",
+                fields: "Questions saisies pendant la conversation.",
                 purpose:
-                  "Réponse instantanée aux questions pratiques. Aucune conversation n'est enregistrée dans notre base de données.",
+                  "Réponse instantanée aux questions pratiques sur le site. Aucun historique de discussion n'est conservé dans notre base de données.",
               },
             ].map((item) => (
               <div
@@ -267,54 +302,42 @@ function ConfidentialitePage() {
             ))}
           </div>
           <p className="text-xs sm:text-sm font-semibold text-foreground pt-1">
-            Engagement absolu : vos données personnelles ne sont jamais vendues, louées ni cédées à
-            des tiers commerciaux.
+            Engagement strict : vos données ne sont ni vendues, ni louées, ni cédées à des fins de
+            prospection commerciale par des tiers.
           </p>
         </article>
 
-        {/* 4. Cookies, Vidéos & Sécurité */}
-        <article className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-4">
+        {/* 4. Exclusion des données sensibles (Article 20) & Absence de fichiers */}
+        <article className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-3">
           <div className="flex items-center gap-3">
             <div className="h-11 w-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <Cookie size={20} />
+              <ShieldAlert size={20} />
             </div>
             <div>
               <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-primary block">
-                Article 04
+                Article 04 · Interdiction des Données Sensibles (Art. 20)
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
-                Absence de Pistage, Cookies Techniques &amp; Sécurité
+                Minimisation &amp; Absence de Pièces Jointes / Données Sensibles
               </h2>
             </div>
           </div>
           <ul className="space-y-2.5 text-sm sm:text-base text-muted-foreground font-serif leading-relaxed list-disc pl-5">
             <li>
-              <strong>Zéro cookie publicitaire ni traceur analytique :</strong> nous
-              n&apos;utilisons ni Google Analytics, ni Meta Pixel, ni régie publicitaire tierce.
+              <strong>Données sensibles exclues (Article 20, Loi n° 2008-12) :</strong> le site ne
+              collecte ni ne sollicite aucune donnée relative à l&apos;état de santé, à la
+              biométrie, aux opinions politiques, aux convictions religieuses ou philosophiques, à
+              l&apos;origine raciale ou ethnique, ni aux antécédents judiciaires. Les visiteurs sont
+              invités à ne jamais en mentionner dans les champs de texte libre.
             </li>
             <li>
-              <strong>Cookies strictement nécessaires :</strong> seuls des cookies techniques de
-              sécurité (jeton anti-CSRF <code className="text-xs font-mono">csrf_token</code> et
-              session d&apos;administration protégée en{" "}
-              <code className="text-xs font-mono">HttpOnly</code> /{" "}
-              <code className="text-xs font-mono">SameSite=Lax</code>) ainsi que vos préférences
-              locales d&apos;affichage (thème clair/sombre et langue FR/EN) sont utilisés.
-            </li>
-            <li>
-              <strong>Vidéos en mode confidentialité avancée :</strong> les vidéos officielles sont
-              intégrées via <code className="text-xs font-mono">youtube-nocookie.com</code> afin de
-              limiter le dépôt de cookies par YouTube avant lecture.
-            </li>
-            <li>
-              <strong>Protection anti-abus :</strong> nos formulaires sont protégés par{" "}
-              <strong>Cloudflare Turnstile</strong> (alternative respectueuse de la vie privée aux
-              CAPTCHAs traditionnels) et les emails transactionnels sont acheminés de façon chiffrée
-              via <strong>Resend</strong>.
+              <strong>Aucun téléversement de fichiers :</strong> aucun document d&apos;identité,
+              photographie privée ou curriculum vitae n&apos;est collecté ni stocké sur le site.
             </li>
           </ul>
         </article>
 
-        {/* 5. Durée de conservation */}
+        {/* 5. Durée de conservation (Article 35) */}
         <article className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-3">
           <div className="flex items-center gap-3">
             <div className="h-11 w-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -322,31 +345,151 @@ function ConfidentialitePage() {
             </div>
             <div>
               <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-primary block">
-                Article 05
+                Article 05 · Conservation Limitée (Art. 35)
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
-                Durée de Conservation
+                Durées de Conservation Appliquées
               </h2>
             </div>
           </div>
           <ul className="space-y-2 text-sm sm:text-base text-muted-foreground font-serif leading-relaxed list-disc pl-5">
             <li>
               <strong>Messages de contact :</strong> conservés le temps du traitement de votre
-              demande et supprimés au plus tard sous <strong>12 mois</strong>.
+              demande et supprimés au plus tard après <strong>12 mois</strong>.
             </li>
             <li>
-              <strong>Candidatures aux formations :</strong> conservées pendant la durée du cycle de
-              sélection et de suivi pédagogique (maximum <strong>24 mois</strong>), sauf demande de
-              suppression immédiate de votre part.
+              <strong>Candidatures aux formations non retenues :</strong> supprimées au plus tard{" "}
+              <strong>6 mois</strong> après la clôture de l&apos;évaluation.
             </li>
             <li>
-              <strong>Abonnement Newsletter :</strong> conservé uniquement jusqu&apos;à votre
-              désinscription (possible à tout moment ci-dessous en un clic).
+              <strong>Candidatures retenues ou en suivi pédagogique :</strong> conservées au maximum{" "}
+              <strong>24 mois</strong> pendant le parcours de formation.
+            </li>
+            <li>
+              <strong>Liste Newsletter :</strong> conservée jusqu&apos;au retrait du consentement
+              (désinscription immédiate ci-dessous).
             </li>
           </ul>
         </article>
 
-        {/* 6. Droits des utilisateurs */}
+        {/* 6. Transferts transfrontaliers hors Sénégal (Articles 49 à 51) */}
+        <article className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="h-11 w-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <Globe size={20} />
+            </div>
+            <div>
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-primary block">
+                Article 06 · Flux Transfrontaliers (Art. 49 à 51)
+              </span>
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
+                Hébergement &amp; Sous-Traitants Cloud hors Sénégal
+              </h2>
+            </div>
+          </div>
+          <p className="text-sm sm:text-base text-muted-foreground font-serif leading-relaxed">
+            En application des <strong>Articles 49 à 51 de la Loi n° 2008-12</strong>, nous vous
+            informons en toute transparence que l&apos;hébergement technique et l&apos;acheminement
+            des courriels reposent sur des prestataires situés hors du territoire sénégalais :
+          </p>
+          <div className="overflow-x-auto rounded-2xl border border-border">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-muted/70 text-foreground uppercase text-[10px] font-extrabold tracking-wider">
+                <tr>
+                  <th className="p-3.5">Sous-traitant</th>
+                  <th className="p-3.5">Pays / Zone</th>
+                  <th className="p-3.5">Rôle technique &amp; données</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border font-serif text-muted-foreground">
+                <tr>
+                  <td className="p-3.5 font-sans font-bold text-foreground">Cloudflare, Inc.</td>
+                  <td className="p-3.5">États-Unis / Edge mondial</td>
+                  <td className="p-3.5">
+                    Hébergement Workers, base D1 (formulaires, articles), Turnstile anti-bot et
+                    limitation de requêtes.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3.5 font-sans font-bold text-foreground">Resend, Inc.</td>
+                  <td className="p-3.5">États-Unis</td>
+                  <td className="p-3.5">
+                    Envoi chiffré TLS des accusés de réception (Contact/Formations) et lettres
+                    d&apos;information.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3.5 font-sans font-bold text-foreground">Google LLC</td>
+                  <td className="p-3.5">États-Unis</td>
+                  <td className="p-3.5">
+                    API Gemini (BluesBot en transit sans base D1), vidéos{" "}
+                    <code className="font-mono text-xs">youtube-nocookie.com</code> et polices
+                    Google Fonts.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-3.5 font-sans font-bold text-foreground">
+                    OpenStreetMap Foundation
+                  </td>
+                  <td className="p-3.5">Royaume-Uni / UE</td>
+                  <td className="p-3.5">
+                    Affichage de la carte de localisation de Podor sur la page{" "}
+                    <Link to="/contact" className="text-primary hover:underline">
+                      /contact
+                    </Link>
+                    .
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        {/* 7. Sécurité technique (Article 71) & Cookies honnêtes */}
+        <article className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="h-11 w-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <Cookie size={20} />
+            </div>
+            <div>
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-primary block">
+                Article 07 · Sécurité (Art. 71) &amp; Politique Cookies
+              </span>
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
+                Sécurité Technique &amp; Zéro Pistage Publicitaire
+              </h2>
+            </div>
+          </div>
+          <ul className="space-y-2.5 text-sm sm:text-base text-muted-foreground font-serif leading-relaxed list-disc pl-5">
+            <li>
+              <strong>Aucun traceur publicitaire :</strong> ce site n&apos;utilise ni Google
+              Analytics, ni Meta Pixel, ni cookie publicitaire ou de profilage.
+            </li>
+            <li>
+              <strong>Cookies strictement techniques uniquement :</strong>{" "}
+              <code className="text-xs font-mono">csrf_token</code> (protection des formulaires,
+              24h) et <code className="text-xs font-mono">admin_session</code> (réservé aux
+              administrateurs connectés, 7 jours), configurés en{" "}
+              <code className="text-xs font-mono">HttpOnly</code>,{" "}
+              <code className="text-xs font-mono">SameSite=Lax</code> et{" "}
+              <code className="text-xs font-mono">Secure</code> en production.
+            </li>
+            <li>
+              <strong>Stockage local de confort :</strong> préférences de langue (FR/EN), thème
+              clair/sombre et fermeture du bandeau d&apos;installation PWA (dans le navigateur
+              uniquement).
+            </li>
+            <li>
+              <strong>Protection technique (Art. 71) :</strong> chiffrement HTTPS/TLS permanent
+              (HSTS), en-têtes <code className="text-xs font-mono">X-Frame-Options: DENY</code> et{" "}
+              <code className="text-xs font-mono">nosniff</code>, hachage des mots de passe admin
+              avec <code className="text-xs font-mono">bcrypt</code> (coût 12) et masquage des
+              adresses email dans les journaux serveur.
+            </li>
+          </ul>
+        </article>
+
+        {/* 8. Droits des personnes (Articles 58 à 69) */}
         <article className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex items-center gap-3">
             <div className="h-11 w-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -354,32 +497,41 @@ function ConfidentialitePage() {
             </div>
             <div>
               <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-primary block">
-                Article 06
+                Article 08 · Vos Droits (Art. 58 à 69)
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground">
-                Vos Droits (Accès, Rectification, Opposition &amp; Suppression)
+                Accès, Rectification, Opposition &amp; Suppression
               </h2>
             </div>
           </div>
           <p className="text-sm sm:text-base text-muted-foreground font-serif leading-relaxed">
-            Conformément à la loi sénégalaise n° 2008-12 et au RGPD, vous disposez à tout moment
-            d&apos;un <strong>droit d&apos;accès</strong>, de <strong>rectification</strong>, de{" "}
-            <strong>portabilité</strong>, d&apos;<strong>opposition</strong> et de{" "}
-            <strong>suppression définitive (droit à l&apos;oubli)</strong> des données vous
-            concernant. Pour exercer vos droits, écrivez simplement à{" "}
+            Conformément aux <strong>Articles 58 à 69 de la Loi n° 2008-12</strong>, toute personne
+            physique dispose d&apos;un droit d&apos;interrogation, d&apos;accès, de rectification,
+            d&apos;opposition pour motif légitime et de <strong>suppression définitive</strong> de
+            ses données personnelles. Pour exercer vos droits, adressez votre demande en indiquant
+            l&apos;email ou le numéro de téléphone concerné à :{" "}
             <a
-              href="mailto:contact@levillagepodor.com?subject=Exercice%20de%20mes%20droits%20-%20Donn%C3%A9es%20personnelles"
+              href="mailto:contact@levillagepodor.com?subject=Exercice%20des%20droits%20-%20Loi%202008-12%20CDP"
               className="text-primary font-bold hover:underline"
             >
               contact@levillagepodor.com
             </a>{" "}
-            : votre demande sera traitée dans un délai maximum de 30 jours. Vous disposez également
-            du droit de saisir la <strong>CDP Sénégal</strong> (Commission de Protection des Données
-            Personnelles).
+            (ou par téléphone au <strong>+221 33 917 94 81</strong>). Votre dossier est traité et
+            supprimé dans les plus brefs délais. En cas de difficulté, vous pouvez saisir la{" "}
+            <strong>Commission de Protection des Données Personnelles (CDP Sénégal)</strong> sur{" "}
+            <a
+              href="https://www.cdp.sn"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary font-semibold hover:underline"
+            >
+              www.cdp.sn
+            </a>
+            .
           </p>
         </article>
 
-        {/* 7. Module de désinscription immédiate Newsletter */}
+        {/* 9. Module de désinscription immédiate Newsletter */}
         <article
           id="desinscription"
           className="rounded-3xl border border-sky-400/35 bg-[#04111f] text-white p-6 sm:p-8 shadow-xl space-y-4"
@@ -390,7 +542,7 @@ function ConfidentialitePage() {
             </div>
             <div>
               <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-sky-300 block">
-                Libre-service immédiat
+                Droit d&apos;opposition immédiat (Art. 68)
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
                 Se désinscrire de la Newsletter
@@ -399,7 +551,7 @@ function ConfidentialitePage() {
           </div>
           <p className="text-sm text-white/80 font-serif leading-relaxed">
             Saisissez votre adresse email ci-dessous pour la supprimer immédiatement et
-            définitivement de notre liste d&apos;envoi :
+            définitivement de notre liste de diffusion :
           </p>
           <form onSubmit={handleUnsubscribe} className="flex flex-col sm:flex-row gap-3 pt-1">
             <input
@@ -430,7 +582,13 @@ function ConfidentialitePage() {
           )}
         </article>
 
-        <div className="pt-4 flex justify-center">
+        <div className="pt-4 flex flex-wrap justify-center gap-3">
+          <Link
+            to="/mentions-legales"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-card hover:bg-muted text-foreground px-7 py-3.5 text-xs font-bold uppercase tracking-widest transition"
+          >
+            <span>Mentions Légales</span>
+          </Link>
           <Link
             to="/contact"
             className="inline-flex items-center gap-2 rounded-full bg-primary hover:bg-primary/90 text-white px-7 py-3.5 text-xs font-extrabold uppercase tracking-widest shadow-lg shadow-primary/20 transition"

@@ -122,3 +122,9 @@ export const announcements = sqliteTable(
     isActiveIdx: index("announcements_is_active_idx").on(table.isActive),
   }),
 );
+
+export const siteSettings = sqliteTable("site_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});

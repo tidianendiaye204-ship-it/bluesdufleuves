@@ -1,21 +1,28 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Mail, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { subscribeNewsletterFn } from "@/routes/__root";
 
 export function NewsletterCTA() {
   const [email, setEmail] = useState("");
+  const [consentement, setConsentement] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [msg, setMsg] = useState("");
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
+    if (!consentement) {
+      setStatus("error");
+      setMsg("Veuillez cocher la case de consentement (Loi n° 2008-12).");
+      return;
+    }
 
     setStatus("loading");
     setMsg("");
     try {
-      const res = await subscribeNewsletterFn({ data: { email } });
+      const res = await subscribeNewsletterFn({ data: { email, consentement } });
       if (res.error) {
         setStatus("error");
         setMsg(res.error);
@@ -23,6 +30,7 @@ export function NewsletterCTA() {
         setStatus("success");
         setMsg("Merci pour votre inscription ! Vous recevrez nos prochaines actualités.");
         setEmail("");
+        setConsentement(false);
       }
     } catch (err: unknown) {
       console.error(err);
@@ -93,56 +101,78 @@ export function NewsletterCTA() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
                     onSubmit={handleSubscribe}
-                    className="relative flex flex-col sm:flex-row gap-3"
+                    className="space-y-4"
                   >
-                    <div className="relative flex-1 group">
-                      <Mail className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                      <input
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Votre adresse email..."
-                        className="w-full rounded-full border-2 border-border bg-background/50 pl-14 pr-6 py-4 md:py-5 text-base md:text-lg text-foreground outline-none focus:border-primary focus:bg-background transition-all duration-300 shadow-sm"
-                      />
+                    <div className="relative flex flex-col sm:flex-row gap-3">
+                      <div className="relative flex-1 group">
+                        <Mail className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                        <input
+                          type="email"
+                          required
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="Votre adresse email..."
+                          className="w-full rounded-full border-2 border-border bg-background/50 pl-14 pr-6 py-4 md:py-5 text-base md:text-lg text-foreground outline-none focus:border-primary focus:bg-background transition-all duration-300 shadow-sm"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={status === "loading" || !email}
+                        className="group relative overflow-hidden rounded-full btn-gradient-premium px-10 py-4 md:py-5 text-xs font-black uppercase tracking-widest text-white hover:scale-105 active:scale-95 transition-all duration-300 disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-3 shrink-0 cursor-pointer"
+                      >
+                        <span className="relative z-10 flex items-center gap-2">
+                          {status === "loading" ? (
+                            <>
+                              <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                                <circle
+                                  className="opacity-25"
+                                  cx="12"
+                                  cy="12"
+                                  r="10"
+                                  stroke="currentColor"
+                                  strokeWidth="4"
+                                />
+                                <path
+                                  className="opacity-75"
+                                  fill="currentColor"
+                                  d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                                />
+                              </svg>
+                              Inscription...
+                            </>
+                          ) : (
+                            <>
+                              Rejoindre
+                              <Send
+                                size={16}
+                                className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
+                              />
+                            </>
+                          )}
+                        </span>
+                        <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-linear-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 skew-x-12 pointer-events-none" />
+                      </button>
                     </div>
-                    <button
-                      type="submit"
-                      disabled={status === "loading" || !email}
-                      className="group relative overflow-hidden rounded-full btn-gradient-premium px-10 py-4 md:py-5 text-xs font-black uppercase tracking-widest text-white hover:scale-105 active:scale-95 transition-all duration-300 disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-3 shrink-0"
-                    >
-                      <span className="relative z-10 flex items-center gap-2">
-                        {status === "loading" ? (
-                          <>
-                            <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
-                              <circle
-                                className="opacity-25"
-                                cx="12"
-                                cy="12"
-                                r="10"
-                                stroke="currentColor"
-                                strokeWidth="4"
-                              />
-                              <path
-                                className="opacity-75"
-                                fill="currentColor"
-                                d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                              />
-                            </svg>
-                            Inscription...
-                          </>
-                        ) : (
-                          <>
-                            Rejoindre
-                            <Send
-                              size={16}
-                              className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
-                            />
-                          </>
-                        )}
+                    <label className="flex items-start gap-2.5 text-left text-xs text-muted-foreground leading-relaxed cursor-pointer select-none px-2">
+                      <input
+                        type="checkbox"
+                        required
+                        checked={consentement}
+                        onChange={(e) => setConsentement(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 rounded border-border accent-primary shrink-0 cursor-pointer"
+                      />
+                      <span>
+                        J&apos;accepte de recevoir les actualités de The Village Podor conformément
+                        à la{" "}
+                        <Link
+                          to="/confidentialite"
+                          className="text-primary font-semibold hover:underline"
+                        >
+                          Politique de confidentialité
+                        </Link>{" "}
+                        (Loi sénégalaise n° 2008-12, Art. 33 — CDP Sénégal). *
                       </span>
-                      <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full bg-linear-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 skew-x-12 pointer-events-none" />
-                    </button>
+                    </label>
                   </motion.form>
                 )}
               </AnimatePresence>

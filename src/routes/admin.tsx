@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
-import { Home, FileText, MessageSquare, Users, LogOut, Megaphone } from "lucide-react";
+import { Home, FileText, MessageSquare, Users, LogOut, Megaphone, ShieldCheck } from "lucide-react";
 import { logoutFn } from "./admin.login";
 
 export const getSessionId = createServerFn({ method: "GET" }).handler(async () => {
@@ -39,6 +39,7 @@ function AdminLayout() {
     { to: "/admin/contacts", label: "Messages", icon: MessageSquare },
     { to: "/admin/inscriptions", label: "Inscriptions", icon: Users },
     { to: "/admin/announcements", label: "Annonces", icon: Megaphone },
+    { to: "/admin/conformite-cdp", label: "Conformité CDP", icon: ShieldCheck },
   ];
 
   const handleLogout = async () => {
